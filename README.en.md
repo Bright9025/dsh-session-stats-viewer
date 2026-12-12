@@ -12,6 +12,7 @@ A **DeepSeek Harness (DSH)** plugin that adds a **Session statistics** page to t
 
 [![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933?logo=node.js&logoColor=white)](https://nodejs.org)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-%23FE5196?logo=conventionalcommits&logoColor=white)](https://conventionalcommits.org)
+[![Listed on dsh-plugin.org](https://dsh-plugin.org/badges/listed.svg)](https://dsh-plugin.org/plugins/bright9025/dsh-session-stats-viewer)
 
 > DSH plugin · read-only statistics · no extra service · no third-party dependencies
 
