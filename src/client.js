@@ -894,12 +894,20 @@ window.__ModuleLoader__.load({
 .dss-settings-section-head{display:flex;align-items:center;gap:2px;margin-top:7px}
 .dss-settings-section-head .dss-settings-section-toggle{flex:1;width:auto;margin-top:0}
 .dss-settings-row-group{display:flex;flex-direction:column}
-.dss-settings-row-line{display:flex;align-items:center;gap:2px}
-.dss-settings-row-line .dss-settings-row{flex:1;width:auto}
+.dss-settings-row-line{display:flex;align-items:center;gap:2px;width:100%}
+.dss-settings-label-btn{display:block;flex:none;max-width:calc(100% - 62px);padding:7px 2px 7px 6px;border:none;border-radius:7px;background:transparent;color:inherit;font:inherit;font-size:inherit;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dss-settings-label-btn:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dss-settings-switch-btn{display:inline-flex;align-items:center;flex:none;padding:6px;border:none;border-radius:7px;background:transparent;cursor:pointer}
+.dss-settings-switch-btn:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dss-settings-row-spacer{flex:1;min-width:0}
+.dss-settings-section-label-btn{display:block;flex:none;max-width:calc(100% - 62px);padding:6px 2px 6px 6px;border:none;border-radius:7px;background:transparent;color:inherit;font:inherit;font-size:inherit;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dss-settings-section-label-btn:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dss-settings-section-chevron-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;padding:6px;border:none;border-radius:7px;background:transparent;color:inherit;cursor:pointer}
+.dss-settings-section-chevron-btn:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .dss-info-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;padding:0;border:none;border-radius:50%;background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer}
 .dss-info-btn:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-interactive-bg-hover)}
 .dss-info-btn svg{width:13px;height:13px}
-.dss-settings-hint-inline{display:block;padding:0 6px 6px 28px}
+.dss-settings-hint-inline{display:block;padding:0 6px 6px}
 .dss-settings-chevron{display:inline-flex;align-items:center;color:var(--dsw-alias-label-tertiary)}
 .dss-settings-chevron svg{width:12px;height:12px}
 .dss-settings-section-body{padding-top:2px}
@@ -1871,14 +1879,9 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dss-settings-row-line' },
           h('button', {
             type: 'button',
-            className: 'dss-settings-row',
-            role: 'switch',
-            'aria-checked': value,
+            className: 'dss-settings-label-btn',
             onClick: () => savePreferences({ [key]: !value }),
-          },
-            h('span', { className: 'dss-settings-copy' },
-              h('span', { className: 'dss-settings-label' }, label)),
-            h('span', { className: 'dss-switch', 'data-on': value }, h('span', { className: 'dss-switch-knob' }))),
+          }, h('span', { className: 'dss-settings-label' }, label)),
           hint ? h('button', {
             type: 'button',
             className: 'dss-info-btn',
@@ -1886,7 +1889,16 @@ window.__ModuleLoader__.load({
             'aria-label': hint,
             'aria-expanded': hintOpen === key,
             onClick: () => setHintOpen((current) => (current === key ? null : key)),
-          }, h(IconInfo, { size: 13 })) : null),
+          }, h(IconInfo, { size: 13 })) : null,
+          h('span', { className: 'dss-settings-row-spacer' }),
+          h('button', {
+            type: 'button',
+            className: 'dss-settings-switch-btn',
+            role: 'switch',
+            'aria-checked': value,
+            'aria-label': label,
+            onClick: () => savePreferences({ [key]: !value }),
+          }, h('span', { className: 'dss-switch', 'data-on': value }, h('span', { className: 'dss-switch-knob' })))),
         hint !== null && hintOpen === key ? h('div', { className: 'dss-settings-hint dss-settings-hint-inline' }, hint) : null);
       return h('div', { className: 'dss-settings-wrap', ref: rootRef },
         h('button', {
@@ -1924,13 +1936,10 @@ window.__ModuleLoader__.load({
           h('div', { className: 'dss-settings-section-head' },
             h('button', {
               type: 'button',
-              className: 'dss-settings-section-toggle',
+              className: 'dss-settings-section-label-btn',
               'aria-expanded': pricesOpen,
               onClick: () => setPricesOpen((value) => !value),
-            },
-              h('span', { className: 'dss-settings-subtitle' }, t('settings.otherPricing')),
-              h('span', { className: 'dss-settings-chevron', 'data-open': pricesOpen },
-                h(IconChevron, { size: 12, open: pricesOpen }))),
+            }, h('span', { className: 'dss-settings-subtitle' }, t('settings.otherPricing'))),
             h('button', {
               type: 'button',
               className: 'dss-info-btn',
@@ -1938,7 +1947,15 @@ window.__ModuleLoader__.load({
               'aria-label': t('settings.otherPricing.hint'),
               'aria-expanded': hintOpen === 'otherPricing',
               onClick: () => setHintOpen((current) => (current === 'otherPricing' ? null : 'otherPricing')),
-            }, h(IconInfo, { size: 13 }))),
+            }, h(IconInfo, { size: 13 })),
+            h('span', { className: 'dss-settings-row-spacer' }),
+            h('button', {
+              type: 'button',
+              className: 'dss-settings-section-chevron-btn',
+              'aria-expanded': pricesOpen,
+              onClick: () => setPricesOpen((value) => !value),
+            }, h('span', { className: 'dss-settings-chevron', 'data-open': pricesOpen },
+              h(IconChevron, { size: 12, open: pricesOpen })))),
           hintOpen === 'otherPricing' ? h('div', { className: 'dss-settings-hint dss-settings-hint-inline' }, t('settings.otherPricing.hint')) : null,
           pricesOpen ? h('div', { className: 'dss-settings-section-body' },
             h('div', { className: 'dss-settings-price-grid' },
