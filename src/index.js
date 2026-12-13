@@ -85,7 +85,7 @@ export function apply(ctx, config) {
   ctx.effect(() => {
     try {
       return ctx.connection.fetch.register({
-        path: 'api/session-stats.balance',
+        path: '/api/session-stats.balance',
         methods: ['POST'],
         requestBody: 'buffered',
         fetch: () => handleBalance(ctx),
@@ -98,7 +98,7 @@ export function apply(ctx, config) {
   ctx.effect(() => {
     try {
       return ctx.connection.fetch.register({
-        path: 'api/session-stats.model',
+        path: '/api/session-stats.model',
         methods: ['POST'],
         requestBody: 'buffered',
         fetch: (request) => handleSessionModel(ctx, store, request),

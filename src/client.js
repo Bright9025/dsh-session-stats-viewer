@@ -1937,7 +1937,11 @@ window.__ModuleLoader__.load({
         : `${entry.currency === 'CNY' ? '¥' : entry.currency === 'USD' ? '$' : `${entry.currency} `}${typeof entry.total === 'number' && Number.isFinite(entry.total) ? entry.total.toFixed(2) : '0.00'}`;
       const title = ok
         ? t('balance.title')
-        : balance !== null && balance.code === 'no_key' ? t('balance.noKey') : t('balance.error');
+        : balance !== null && balance.code === 'no_key'
+          ? t('balance.noKey')
+          : balance !== null && typeof balance.message === 'string' && balance.message.length > 0
+            ? `${t('balance.error')}: ${balance.message}`
+            : t('balance.error');
       return h('div', { className: 'dss-balance', title },
         h(IconCost, { size: 12 }),
         h('span', null, t('balance.title')),
