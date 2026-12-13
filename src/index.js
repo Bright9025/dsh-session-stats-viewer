@@ -52,7 +52,7 @@ export const RANGES = {
   all: { bucket: 'day', points: null },
 };
 
-export const inject = ['connection', 'sessionPersistence', 'sessionQuery', 'timer'];
+export const inject = ['connection', 'sessionPersistence', 'sessionQuery', 'timer', 'credentials'];
 
 /**
  * Mount the read-only statistics route and its runtime sampler.
@@ -886,7 +886,7 @@ async function handleBalance(ctx) {
 async function fetchBalance(ctx) {
   try {
     let key;
-    const credentials = ctx.get('credentials');
+    const credentials = ctx.credentials;
     if (credentials !== undefined) {
       const hit = await credentials.resolve('DEEPSEEK_API_KEY');
       key = hit !== undefined && typeof hit.value === 'string' ? hit.value : undefined;

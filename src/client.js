@@ -742,6 +742,7 @@ window.__ModuleLoader__.load({
 .dss-cost-dialog-rows dt{min-width:0;color:var(--dsw-alias-label-tertiary)}
 .dss-cost-dialog-rows dd{min-width:0;margin:0;text-align:right;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
 .dss-action-cost-anchor{position:relative;display:inline-flex;align-items:center;order:1}
+[data-clock="end"]:has(.dss-action-cost-anchor) > span:last-child{order:2}
 .dss-action-cost{display:inline-flex;align-items:center;gap:6px;padding:1px 8px;border:none;border-radius:var(--dsw-radius-sm);background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px));font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
 .dss-action-cost svg{width:14px;height:14px;flex:none}
 .dss-action-cost:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}
