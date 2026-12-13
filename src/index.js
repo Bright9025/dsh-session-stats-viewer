@@ -82,6 +82,15 @@ export function apply(ctx, config) {
       }),
     'session-stats: read route',
   );
+  ctx.effect(
+    () =>
+      ctx.connection.fetch.register({
+        path: 'api/session-stats.balance',
+        methods: ['GET'],
+        fetch: () => handleBalance(ctx),
+      }),
+    'session-stats: balance route',
+  );
 }
 
 /**
@@ -843,6 +852,68 @@ function reply(status, error) {
     status,
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   });
+}
+
+const BALANCE_CACHE_MS = 60 * 1000;
+let balanceCache = { at: 0, body: null };
+
+/**
+ * Serve the DeepSeek account balance; the API key never leaves the Host.
+ * @param {object} ctx - Host context.
+ * @returns {Promise<Response>}
+ */
+async function handleBalance(ctx) {
+  const now = Date.now();
+  if (balanceCache.body === null || now - balanceCache.at > BALANCE_CACHE_MS) {
+    balanceCache = { at: now, body: await fetchBalance(ctx) };
+  }
+  return new Response(JSON.stringify(balanceCache.body), {
+    status: 200,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  });
+}
+
+/**
+ * Resolve DEEPSEEK_API_KEY (credentials service, then environment) and read
+ * the official balance endpoint.
+ * @param {object} ctx - Host context.
+ * @returns {Promise<object>}
+ */
+async function fetchBalance(ctx) {
+  try {
+    let key;
+    const credentials = ctx.get('credentials');
+    if (credentials !== undefined) {
+      const hit = await credentials.resolve('DEEPSEEK_API_KEY');
+      key = hit !== undefined && typeof hit.value === 'string' ? hit.value : undefined;
+    }
+    if (!key) key = process.env.DEEPSEEK_API_KEY;
+    if (!key) {
+      return { ok: false, code: 'no_key', message: 'no DeepSeek API key (credentials service or DEEPSEEK_API_KEY env)' };
+    }
+    const response = await fetch('https://api.deepseek.com/user/balance', {
+      headers: { Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) {
+      return { ok: false, code: 'http', message: `balance API HTTP ${response.status}` };
+    }
+    const payload = await response.json();
+    const infos = Array.isArray(payload?.balance_infos) ? payload.balance_infos : [];
+    return {
+      ok: true,
+      isAvailable: payload?.is_available === true,
+      balances: infos
+        .filter((entry) => entry !== null && typeof entry === 'object' && typeof entry.total_balance === 'string')
+        .map((entry) => ({
+          currency: typeof entry.currency === 'string' ? entry.currency : 'CNY',
+          total: Number.parseFloat(entry.total_balance),
+        })),
+      updatedAt: new Date().toISOString(),
+    };
+  } catch (error) {
+    return { ok: false, code: 'failed', message: error instanceof Error ? error.message : String(error) };
+  }
 }
 
 /** Sample process and machine runtime facts every five seconds. */

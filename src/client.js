@@ -139,6 +139,9 @@ window.__ModuleLoader__.load({
       'settings.turn': '每轮成本',
       'settings.rememberRange': '记住时间范围',
       'settings.rememberRange.hint': '下次打开沿用上次选择',
+      'balance.title': '余额',
+      'balance.noKey': '未配置 DEEPSEEK_API_KEY',
+      'balance.error': '余额读取失败',
     };
 
     const en = {
@@ -214,6 +217,9 @@ window.__ModuleLoader__.load({
       'settings.turn': 'Turn cost',
       'settings.rememberRange': 'Remember time range',
       'settings.rememberRange.hint': 'Reopen with the last range',
+      'balance.title': 'Balance',
+      'balance.noKey': 'DEEPSEEK_API_KEY is not configured',
+      'balance.error': 'Could not read balance',
     };
 
     const ja = {
@@ -289,6 +295,9 @@ window.__ModuleLoader__.load({
       'settings.turn': 'ターンごとのコスト',
       'settings.rememberRange': '期間を記憶',
       'settings.rememberRange.hint': '次回も前回の期間を使用',
+      'balance.title': '残高',
+      'balance.noKey': 'DEEPSEEK_API_KEY が未設定です',
+      'balance.error': '残高を取得できません',
     };
 
     const es = {
@@ -364,6 +373,9 @@ window.__ModuleLoader__.load({
       'settings.turn': 'Coste por turno',
       'settings.rememberRange': 'Recordar el rango',
       'settings.rememberRange.hint': 'Reabrir con el último rango',
+      'balance.title': 'Saldo',
+      'balance.noKey': 'DEEPSEEK_API_KEY no está configurada',
+      'balance.error': 'No se pudo leer el saldo',
     };
 
     const fr = {
@@ -439,6 +451,9 @@ window.__ModuleLoader__.load({
       'settings.turn': 'Coût par tour',
       'settings.rememberRange': 'Mémoriser la période',
       'settings.rememberRange.hint': 'Rouvrir avec la dernière période',
+      'balance.title': 'Solde',
+      'balance.noKey': 'DEEPSEEK_API_KEY n’est pas configurée',
+      'balance.error': 'Impossible de lire le solde',
     };
 
     const de = {
@@ -514,6 +529,9 @@ window.__ModuleLoader__.load({
       'settings.turn': 'Kosten pro Runde',
       'settings.rememberRange': 'Zeitraum merken',
       'settings.rememberRange.hint': 'Beim nächsten Öffnen letzten Zeitraum verwenden',
+      'balance.title': 'Guthaben',
+      'balance.noKey': 'DEEPSEEK_API_KEY ist nicht konfiguriert',
+      'balance.error': 'Guthaben konnte nicht gelesen werden',
     };
 
     const ru = {
@@ -589,6 +607,9 @@ window.__ModuleLoader__.load({
       'settings.turn': 'Стоимость за ход',
       'settings.rememberRange': 'Запоминать период',
       'settings.rememberRange.hint': 'Открывать с последним периодом',
+      'balance.title': 'Баланс',
+      'balance.noKey': 'DEEPSEEK_API_KEY не настроен',
+      'balance.error': 'Не удалось прочитать баланс',
     };
 
     const pt = {
@@ -664,6 +685,9 @@ window.__ModuleLoader__.load({
       'settings.turn': 'Custo por turno',
       'settings.rememberRange': 'Lembrar o período',
       'settings.rememberRange.hint': 'Reabrir com o último período',
+      'balance.title': 'Saldo',
+      'balance.noKey': 'DEEPSEEK_API_KEY não está configurada',
+      'balance.error': 'Não foi possível ler o saldo',
     };
 
     const CSS = `
@@ -672,6 +696,8 @@ window.__ModuleLoader__.load({
 .dss-head-main{min-width:0}
 .dss-title{margin:0;font-size:20px;line-height:28px;font-weight:600;letter-spacing:.01em}
 .dss-sub{margin:3px 0 0;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dss-balance{display:inline-flex;align-items:center;gap:5px;max-width:100%;margin-top:7px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px}
+.dss-balance-value{color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}
 .dss-controls{display:flex;align-items:center;gap:6px;flex:none;padding-top:2px}
 .dss-sep{width:1px;height:18px;background:var(--dsw-alias-border-l1);margin:0 6px}
 .dss-tabs{display:inline-flex;align-items:center;gap:2px}
@@ -1502,6 +1528,44 @@ window.__ModuleLoader__.load({
           toggleRow(t('settings.rememberRange'), t('settings.rememberRange.hint'), prefs.rememberRange, 'rememberRange')) : null);
     }
 
+    function BalanceChip({ t }) {
+      const [balance, setBalance] = React.useState(null);
+      React.useEffect(() => {
+        let alive = true;
+        const load = () => {
+          fetch('api/session-stats.balance', { cache: 'no-store' })
+            .then((response) => (response.ok ? response.json() : null))
+            .then((value) => {
+              if (alive) setBalance(value);
+            })
+            .catch(() => {
+              if (alive) setBalance({ ok: false, code: 'failed' });
+            });
+        };
+        load();
+        const timer = window.setInterval(load, 120000);
+        return () => {
+          alive = false;
+          window.clearInterval(timer);
+        };
+      }, []);
+      const ok = balance !== null && typeof balance === 'object' && balance.ok === true;
+      const balances = ok && Array.isArray(balance.balances) ? balance.balances : [];
+      const text = balances.length === 0
+        ? '—'
+        : balances.map((entry) => {
+          const total = typeof entry.total === 'number' && Number.isFinite(entry.total) ? entry.total.toFixed(2) : '0.00';
+          return entry.currency === 'CNY' ? `¥${total}` : `${entry.currency} ${total}`;
+        }).join(' · ');
+      const title = ok
+        ? t('balance.title')
+        : balance !== null && balance.code === 'no_key' ? t('balance.noKey') : t('balance.error');
+      return h('div', { className: 'dss-balance', title },
+        h(IconCost, { size: 12 }),
+        h('span', null, t('balance.title')),
+        h('span', { className: 'dss-balance-value' }, text));
+    }
+
     function PanelBody({ payload, range, currency, setRange, setCurrency, error, loading, retry, refreshing, openSession, t }) {
       const view = payload ? payload.view : null;
       const runtime = payload && payload.runtime ? payload.runtime : null;
@@ -1609,7 +1673,8 @@ window.__ModuleLoader__.load({
               ? `${t('state.error')}：${error}`
               : refreshing
                 ? `${t('page.hint')} · ${t('state.refreshing')}`
-                : t('page.hint'))),
+                : t('page.hint')),
+            h(BalanceChip, { t })),
           h('div', { className: 'dss-controls' },
             h(Segmented, { ariaLabel: t('page.title'), options: rangeOptions, value: range, onChange: setRange }),
             h('span', { className: 'dss-sep', 'aria-hidden': 'true' }),

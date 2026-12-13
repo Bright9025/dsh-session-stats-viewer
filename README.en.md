@@ -23,6 +23,7 @@ A **DeepSeek Harness (DSH)** plugin that adds a **Session statistics** page to t
 - 📈 **Overview** – total tokens, estimated cost, session count, and cache hit rate for the last 24 hours / 7 / 14 / 30 days or all time.
 - 💰 **Readable average price** – automatically scales the unit across `1M / 10M / 100M / 1B tokens` so the number stays meaningful.
 - 💱 **Default currency follows the language** – Chinese opens in CNY, every other language opens in USD; the USD rate is fetched once a day with a fixed fallback, and a manual switch is kept for the current visit.
+- 💳 **Account balance** – shows the DeepSeek account balance below the page title; the Host resolves `DEEPSEEK_API_KEY` through DSH credentials (or the environment) and calls the official balance endpoint, so the key never reaches the browser; shows `Balance —` when unavailable.
 - 🗓️ **Daily usage** – stacked bars for input miss, cache read, cache write, and output tokens; hover any bar for the full date and breakdown.
 - 🏆 **Session ranking** – sort by tokens, turn time, or cost; the primary number follows the selected sort, and each row shows its workspace and turn count.
 - ⚡ **Conversation performance** – average turn, first-token latency, output speed, and tool error rate.
@@ -138,6 +139,16 @@ Costs are **estimates**. Default prices (CNY per 1M tokens) live in `cordis.patc
 
 When `liveRate` is enabled the plugin calls `open.er-api.com` once a day. Offline or failed
 requests automatically use `cnyPerUsd`; set `liveRate: false` to keep the exchange rate fixed.
+
+### Account balance
+
+The page title area shows the DeepSeek account balance. The Host resolves `DEEPSEEK_API_KEY`
+through DSH's credentials service (falling back to the same-named environment variable), calls
+`https://api.deepseek.com/user/balance` server-side, and never sends the key to the browser.
+
+- Refreshed every 2 minutes; the Host caches for 60 seconds
+- Requires a DeepSeek API key; an account-login-only setup shows `Balance —`
+- Hover the balance to see why it is unavailable
 
 To override, add a matching entry for `session-stats-page` in the profile's `cordis.patch.yml`
 (a matching override replaces the complete config, so include every field), then restart DSH.
