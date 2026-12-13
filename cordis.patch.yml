@@ -8,3 +8,4 @@
           cacheWrite: 0.5
           output: 2
           cnyPerUsd: 7.2
+          liveRate: true

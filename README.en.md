@@ -14,7 +14,7 @@ A **DeepSeek Harness (DSH)** plugin that adds a **Session statistics** page to t
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-%23FE5196?logo=conventionalcommits&logoColor=white)](https://conventionalcommits.org)
 [![Listed on dsh-plugin.org](https://dsh-plugin.org/badges/listed.svg)](https://dsh-plugin.org/plugins/bright9025/dsh-session-stats-viewer)
 
-> DSH plugin · read-only statistics · no extra service · no third-party dependencies
+> DSH plugin · read-only statistics · no third-party dependencies · daily FX with automatic fallback
 
 </div>
 
@@ -22,7 +22,7 @@ A **DeepSeek Harness (DSH)** plugin that adds a **Session statistics** page to t
 
 - 📈 **Overview** – total tokens, estimated cost, session count, and cache hit rate for the last 24 hours / 7 / 14 / 30 days or all time.
 - 💰 **Readable average price** – automatically scales the unit across `1M / 10M / 100M / 1B tokens` so the number stays meaningful.
-- 💱 **Default currency follows the language** – Chinese opens in CNY, every other language opens in USD; a manual switch is kept for the current visit.
+- 💱 **Default currency follows the language** – Chinese opens in CNY, every other language opens in USD; the USD rate is fetched once a day with a fixed fallback, and a manual switch is kept for the current visit.
 - 🗓️ **Daily usage** – stacked bars for input miss, cache read, cache write, and output tokens; hover any bar for the full date and breakdown.
 - 🏆 **Session ranking** – sort by tokens, turn time, or cost; the primary number follows the selected sort, and each row shows its workspace and turn count.
 - ⚡ **Conversation performance** – average turn, first-token latency, output speed, and tool error rate.
@@ -118,7 +118,7 @@ If the entry is missing, refresh the page first; restart DSH if it still does no
 ## 🧭 Usage
 
 1. Click **Session statistics** in the left sidebar.
-2. Switch the time range and currency at the top. Chinese opens in CNY; other languages open in USD.
+2. Switch the time range and currency at the top. Chinese opens in CNY; other languages open in USD, converted with a rate fetched once a day (falling back to `cnyPerUsd`).
 3. Hover a bar for the full date and the four token kinds.
 4. Switch the ranking between **By tokens / By time / By cost**; click a row to open that Session.
 5. The page refreshes every 20 seconds and immediately after a range change.
@@ -133,7 +133,11 @@ Costs are **estimates**. Default prices (CNY per 1M tokens) live in `cordis.patc
 | `cacheRead` | 0.05 | cache-read input |
 | `cacheWrite` | 0.5 | cache-write input |
 | `output` | 2 | output |
-| `cnyPerUsd` | 7.2 | CNY per US dollar |
+| `cnyPerUsd` | 7.2 | fixed CNY per US dollar (fallback when the live rate fails) |
+| `liveRate` | `true` | fetch a USD→CNY rate once a day; fall back to `cnyPerUsd` on failure |
+
+When `liveRate` is enabled the plugin calls `open.er-api.com` once a day. Offline or failed
+requests automatically use `cnyPerUsd`; set `liveRate: false` to keep the exchange rate fixed.
 
 To override, add a matching entry for `session-stats-page` in the profile's `cordis.patch.yml`
 (a matching override replaces the complete config, so include every field), then restart DSH.

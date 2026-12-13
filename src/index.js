@@ -61,6 +61,9 @@ export const inject = ['connection', 'sessionPersistence', 'sessionQuery', 'time
  */
 export function apply(ctx, config) {
   const pricing = resolvePricing(config);
+  const liveRate = !(config?.pricing?.liveRate === false);
+  const rateProvider = createRateProvider(pricing, liveRate);
+  rateProvider.current();
   const runtime = createRuntimeSampler();
   const store = createStatsStore(ctx);
   store.load();
@@ -75,7 +78,7 @@ export function apply(ctx, config) {
         path: ROUTE,
         methods: ['POST'],
         requestBody: 'buffered',
-        fetch: (request) => handleRequest(ctx, store, runtime, pricing, request),
+        fetch: (request) => handleRequest(ctx, store, runtime, pricing, rateProvider, request),
       }),
     'session-stats: read route',
   );
@@ -94,6 +97,53 @@ export function resolvePricing(config) {
     if (Number.isFinite(value) && value >= 0) pricing[key] = value;
   }
   return pricing;
+}
+
+const LIVE_RATE_URL = 'https://open.er-api.com/v6/latest/USD';
+const LIVE_RATE_TTL_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Resolve the CNY-per-USD rate at most once per day without blocking requests.
+ * The first request after a restart may use the configured fallback while the
+ * daily fetch runs in the background; later refreshes pick up the live value.
+ * @param {{cnyPerUsd:number}} pricing - Configured fallback.
+ * @param {boolean} enabled - Whether the live rate may be fetched.
+ * @returns {{current: () => {rate:number,source:'live'|'fixed'}}}
+ */
+function createRateProvider(pricing, enabled) {
+  const fallback = Number.isFinite(pricing.cnyPerUsd) && pricing.cnyPerUsd > 0 ? pricing.cnyPerUsd : 7.2;
+  const state = { rate: 0, lastTry: 0, pending: null };
+  const start = () => {
+    if (state.pending !== null) return;
+    state.pending = (async () => {
+      try {
+        const response = await fetch(LIVE_RATE_URL, {
+          signal: AbortSignal.timeout(8000),
+          headers: { accept: 'application/json' },
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const payload = await response.json();
+        const rate = Number(payload?.rates?.CNY);
+        if (!Number.isFinite(rate) || rate <= 0) throw new Error('invalid rate');
+        state.rate = rate;
+      } catch {
+        state.rate = 0;
+      } finally {
+        state.pending = null;
+      }
+    })();
+  };
+  return {
+    current() {
+      if (!enabled) return { rate: fallback, source: 'fixed' };
+      const now = Date.now();
+      if (now - state.lastTry >= LIVE_RATE_TTL_MS) {
+        state.lastTry = now;
+        start();
+      }
+      return state.rate > 0 ? { rate: state.rate, source: 'live' } : { rate: fallback, source: 'fixed' };
+    },
+  };
 }
 
 /**
@@ -750,7 +800,7 @@ export function costOf(usage, pricing) {
  * @param {Request} request - Buffered request from the GUI.
  * @returns {Promise<Response>}
  */
-async function handleRequest(ctx, store, runtime, pricing, request) {
+async function handleRequest(ctx, store, runtime, pricing, rateProvider, request) {
   if (request.headers.get('x-dsh-session-stats') !== REQUEST_MARKER) {
     return reply(400, { code: 'bad_request', message: '缺少统计校验头。' });
   }
@@ -762,7 +812,8 @@ async function handleRequest(ctx, store, runtime, pricing, request) {
   }
   const range = typeof body?.range === 'string' && Object.prototype.hasOwnProperty.call(RANGES, body.range) ? body.range : '7d';
   if (body?.action === 'pricing') {
-    return new Response(JSON.stringify({ ok: true, prices: pricing, rate: pricing.cnyPerUsd }), {
+    const rate = await rateProvider.current();
+    return new Response(JSON.stringify({ ok: true, prices: pricing, rate: rate.rate, rateSource: rate.source }), {
       status: 200,
       headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
     });
@@ -770,7 +821,8 @@ async function handleRequest(ctx, store, runtime, pricing, request) {
   try {
     const result = await store.read({ force: body?.refresh === true });
     const view = buildView(result.fold, range, pricing, workspaceTitleMap(ctx));
-    return new Response(JSON.stringify({ ok: true, view, runtime: runtime.snapshot(), rate: pricing.cnyPerUsd, stale: result.stale }), {
+    const rate = await rateProvider.current();
+    return new Response(JSON.stringify({ ok: true, view, runtime: runtime.snapshot(), rate: rate.rate, rateSource: rate.source, stale: result.stale }), {
       status: 200,
       headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
     });

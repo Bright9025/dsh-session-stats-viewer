@@ -14,7 +14,7 @@
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-%23FE5196?logo=conventionalcommits&logoColor=white)](https://conventionalcommits.org)
 [![Listed on dsh-plugin.org](https://dsh-plugin.org/badges/listed.svg)](https://dsh-plugin.org/plugins/bright9025/dsh-session-stats-viewer)
 
-> DSH 插件 · 只读统计 · 无额外服务 · 无第三方依赖
+> DSH 插件 · 只读统计 · 无第三方依赖 · 汇率每天一次、失败自动回退
 
 </div>
 
@@ -22,7 +22,7 @@
 
 - 📈 **总览指标** – 总 Token、预估成本、会话数、缓存命中率，支持近 24 小时 / 7 天 / 14 天 / 30 天 / 所有。
 - 💰 **可读的均价** – 按已用量自动选择 `1M / 10M / 100M / 1B tokens` 单位，避免出现 `¥0.00` 这类无意义数字。
-- 💱 **默认货币跟随语言** – 中文界面默认人民币，其他语言默认美元；手动切换后本次停留期间保持手动选择。
+- 💱 **默认货币跟随语言** – 中文界面默认人民币，其他语言默认美元；美元每天拉取一次实时汇率，失败时回退固定汇率，手动切换后本次停留期间保持手动选择。
 - 🗓️ **每日消耗** – 输入 / 缓存读取 / 缓存写入 / 输出四类 Token 堆叠柱状图，悬停查看完整日期与拆分。
 - 🏆 **会话消耗排行** – 按 Token、按耗时、按金额三种排序；主数字跟随所选指标，并显示所属工作区与轮次。
 - ⚡ **对话性能** – 平均每轮耗时、平均首字延迟、输出速度、工具错误率。
@@ -118,7 +118,7 @@ git clone https://github.com/Bright9025/dsh-session-stats-viewer.git
 ## 🧭 使用
 
 1. 点击左侧边栏的 **会话统计**。
-2. 顶部切换时间范围与货币（人民币 / 美元）。人民币界面默认人民币，其他语言默认美元。
+2. 顶部切换时间范围与货币（人民币 / 美元）。人民币界面默认人民币，其他语言默认美元；美元按每天刷新一次的汇率换算，失败时回退 `cnyPerUsd`。
 3. 柱状图悬停查看某一天的完整日期与四类 Token 拆分。
 4. 会话排行可切换 **按 Token / 按耗时 / 按金额**，点击任一行直接打开该会话。
 5. 页面每 20 秒自动刷新；切换范围会立即重新取数。
@@ -133,7 +133,8 @@ git clone https://github.com/Bright9025/dsh-session-stats-viewer.git
 | `cacheRead` | 0.05 | 缓存读取 |
 | `cacheWrite` | 0.5 | 缓存写入 |
 | `output` | 2 | 输出 |
-| `cnyPerUsd` | 7.2 | 人民币 / 美元换算 |
+| `cnyPerUsd` | 7.2 | 人民币 / 美元固定汇率（实时汇率失败时的回退值） |
+| `liveRate` | `true` | 每天拉取一次 USD→CNY 实时汇率；失败时回退 `cnyPerUsd` |
 
 需要修改时，在 profile 的 `cordis.patch.yml` 中覆盖 `session-stats-page` 行（会替换整份 config，请把全部字段写全），然后重启 DSH：
 
@@ -146,7 +147,10 @@ git clone https://github.com/Bright9025/dsh-session-stats-viewer.git
       cacheWrite: 0.5
       output: 2
       cnyPerUsd: 7.2
+      liveRate: true
 ```
+
+> `liveRate` 开启时会每天访问一次 `open.er-api.com` 获取 USD→CNY；失败或离线时自动沿用 `cnyPerUsd`。不需要实时汇率时把它设为 `false`。
 
 ## 🧠 实现说明
 
