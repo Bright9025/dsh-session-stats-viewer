@@ -741,6 +741,7 @@ window.__ModuleLoader__.load({
 .dss-cost-dialog-rows{display:grid;grid-template-columns:minmax(76px,auto) minmax(0,1fr);gap:6px 16px;margin:0;color:var(--dsw-alias-label-tertiary)}
 .dss-cost-dialog-rows dt{min-width:0;color:var(--dsw-alias-label-tertiary)}
 .dss-cost-dialog-rows dd{min-width:0;margin:0;text-align:right;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
+.dss-cost-dialog-foot{margin-top:10px;padding-top:8px;border-top:.5px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px;text-align:right}
 .dss-action-cost-anchor{position:relative;display:inline-flex;align-items:center;order:1}
 [data-clock="end"]:has(.dss-action-cost-anchor) > span:last-child{order:2}
 .dss-action-cost{display:inline-flex;align-items:center;gap:6px;padding:1px 8px;border:none;border-radius:var(--dsw-radius-sm);background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px));font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
@@ -1096,19 +1097,23 @@ window.__ModuleLoader__.load({
       return (input * prices.input + cacheRead * prices.cacheRead + cacheWrite * prices.cacheWrite + output * prices.output) / 1000000;
     }
 
-    function usageRows(usage, t) {
+    function formatCostValue(value, symbol) {
+      const amount = typeof value === 'number' && Number.isFinite(value) ? value : 0;
+      const decimals = amount === 0 ? 2 : amount >= 0.01 ? 2 : amount >= 0.0001 ? 4 : 6;
+      return `${symbol}${amount.toFixed(decimals)}`;
+    }
+
+    function usageCostRows(usage, prices, currency, rate, symbol, t) {
       const input = countOf(usage.uncachedInputTokens) + countOf(usage.input);
       const cacheRead = countOf(usage.cacheReadTokens) + countOf(usage.cacheRead);
       const cacheWrite = countOf(usage.cacheWriteTokens) + countOf(usage.cacheWrite);
       const output = countOf(usage.outputTokens) + countOf(usage.output);
-      const prompt = input + cacheRead + cacheWrite;
+      const convert = (value) => (currency === 'usd' ? value / rate : value);
       return [
-        [t('kpi.tokens'), formatExactTokens(usageTotal(usage))],
-        [t('kpi.cache'), prompt > 0 ? `${((cacheRead / prompt) * 100).toFixed(1)}%` : '—'],
-        [t('legend.input'), formatExactTokens(input)],
-        [t('legend.cacheRead'), formatExactTokens(cacheRead)],
-        [t('legend.cacheWrite'), formatExactTokens(cacheWrite)],
-        [t('legend.output'), formatExactTokens(output)],
+        [t('legend.input'), formatCostValue(convert((input * prices.input) / 1000000), symbol)],
+        [t('legend.cacheRead'), formatCostValue(convert((cacheRead * prices.cacheRead) / 1000000), symbol)],
+        [t('legend.cacheWrite'), formatCostValue(convert((cacheWrite * prices.cacheWrite) / 1000000), symbol)],
+        [t('legend.output'), formatCostValue(convert((output * prices.output) / 1000000), symbol)],
       ];
     }
 
@@ -1117,12 +1122,12 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dss-cost-dialog-title' },
           h('span', null, t('kpi.cost')),
           h('span', null, costText)),
-        averageText !== null ? h('div', { className: 'dss-cost-dialog-sub' }, averageText) : null,
         h('div', { className: 'dss-cost-dialog-rule' }),
         h('dl', { className: 'dss-cost-dialog-rows' },
           rows.map(([label, value], index) => h(React.Fragment, { key: index },
             h('dt', null, label),
-            h('dd', null, value)))));
+            h('dd', null, value)))),
+        averageText !== null ? h('div', { className: 'dss-cost-dialog-foot' }, averageText) : null);
     }
 
     function useCostDialog(open, setOpen) {
@@ -1178,7 +1183,7 @@ window.__ModuleLoader__.load({
           h('span', { className: 'dss-composer-pill-label' }, `${symbol}${cost.toFixed(2)}`),
           h('span', { className: 'dss-composer-pill-sep', 'aria-hidden': 'true' }, '·'),
           h('span', { className: 'dss-composer-pill-label' }, `${symbol}${average.value}/${average.unit}`)),
-        open ? h(CostDetails, { t, costText: `${symbol}${cost.toFixed(2)}`, averageText, rows: usageRows(usage, t) }) : null);
+        open ? h(CostDetails, { t, costText: `${symbol}${cost.toFixed(2)}`, averageText, rows: usageCostRows(usage, pricing.prices, currency, rate, symbol, t) }) : null);
     }
 
     function AssistantCostAction({ messageId, useChat, t, localeService }) {
@@ -1216,7 +1221,7 @@ window.__ModuleLoader__.load({
         },
           h(IconCost, { size: 12 }),
           h('span', null, `${t('kpi.cost')} ${symbol}${cost.toFixed(2)}`)),
-        open ? h(CostDetails, { t, costText: `${symbol}${cost.toFixed(2)}`, averageText, rows: usageRows(usage, t) }) : null);
+        open ? h(CostDetails, { t, costText: `${symbol}${cost.toFixed(2)}`, averageText, rows: usageCostRows(usage, pricing.prices, currency, rate, symbol, t) }) : null);
     }
 
     function BarTooltip({ point, t, left, bucket, money, symbol }) {
