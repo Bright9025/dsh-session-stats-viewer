@@ -22,6 +22,7 @@ window.__ModuleLoader__.load({
       rememberRange: true,
       liveRate: true,
       fixedRate: 7.2,
+      detailedCost: false,
       range: '7d',
     };
     const preferenceListeners = new Set();
@@ -38,6 +39,7 @@ window.__ModuleLoader__.load({
               rememberRange: parsed.rememberRange !== false,
               liveRate: parsed.liveRate !== false,
               fixedRate: Number.isFinite(Number(parsed.fixedRate)) && Number(parsed.fixedRate) > 0 ? Number(parsed.fixedRate) : 7.2,
+              detailedCost: parsed.detailedCost === true,
               range: RANGE_IDS.includes(parsed.range) ? parsed.range : '7d',
             };
           }
@@ -152,6 +154,8 @@ window.__ModuleLoader__.load({
       'settings.rememberRange.hint': '下次打开沿用上次选择',
       'settings.liveRate': '实时汇率',
       'settings.fixedRate': '固定汇率',
+      'settings.costDetail': '分项明细',
+      'settings.costDetail.hint': '关闭时只显示总金额',
       'balance.title': '余额',
       'balance.noKey': '未配置 DEEPSEEK_API_KEY',
       'balance.error': '余额读取失败',
@@ -239,6 +243,8 @@ window.__ModuleLoader__.load({
       'settings.rememberRange.hint': 'Reopen with the last range',
       'settings.liveRate': 'Live exchange rate',
       'settings.fixedRate': 'Fixed rate',
+      'settings.costDetail': 'Cost breakdown',
+      'settings.costDetail.hint': 'Off: total amount only',
       'balance.title': 'Balance',
       'balance.noKey': 'DEEPSEEK_API_KEY is not configured',
       'balance.error': 'Could not read balance',
@@ -326,6 +332,8 @@ window.__ModuleLoader__.load({
       'settings.rememberRange.hint': '次回も前回の期間を使用',
       'settings.liveRate': 'リアルタイム為替',
       'settings.fixedRate': '固定レート',
+      'settings.costDetail': '内訳',
+      'settings.costDetail.hint': 'オフ: 合計金額のみ',
       'balance.title': '残高',
       'balance.noKey': 'DEEPSEEK_API_KEY が未設定です',
       'balance.error': '残高を取得できません',
@@ -413,6 +421,8 @@ window.__ModuleLoader__.load({
       'settings.rememberRange.hint': 'Reabrir con el último rango',
       'settings.liveRate': 'Tipo de cambio en vivo',
       'settings.fixedRate': 'Tipo fijo',
+      'settings.costDetail': 'Desglose',
+      'settings.costDetail.hint': 'Desactivado: solo el total',
       'balance.title': 'Saldo',
       'balance.noKey': 'DEEPSEEK_API_KEY no está configurada',
       'balance.error': 'No se pudo leer el saldo',
@@ -500,6 +510,8 @@ window.__ModuleLoader__.load({
       'settings.rememberRange.hint': 'Rouvrir avec la dernière période',
       'settings.liveRate': 'Taux de change en direct',
       'settings.fixedRate': 'Taux fixe',
+      'settings.costDetail': 'Détail',
+      'settings.costDetail.hint': 'Désactivé : total uniquement',
       'balance.title': 'Solde',
       'balance.noKey': 'DEEPSEEK_API_KEY n’est pas configurée',
       'balance.error': 'Impossible de lire le solde',
@@ -587,6 +599,8 @@ window.__ModuleLoader__.load({
       'settings.rememberRange.hint': 'Beim nächsten Öffnen letzten Zeitraum verwenden',
       'settings.liveRate': 'Live-Wechselkurs',
       'settings.fixedRate': 'Fester Kurs',
+      'settings.costDetail': 'Aufschlüsselung',
+      'settings.costDetail.hint': 'Aus: nur Gesamtbetrag',
       'balance.title': 'Guthaben',
       'balance.noKey': 'DEEPSEEK_API_KEY ist nicht konfiguriert',
       'balance.error': 'Guthaben konnte nicht gelesen werden',
@@ -674,6 +688,8 @@ window.__ModuleLoader__.load({
       'settings.rememberRange.hint': 'Открывать с последним периодом',
       'settings.liveRate': 'Текущий курс',
       'settings.fixedRate': 'Фиксированный курс',
+      'settings.costDetail': 'Детализация',
+      'settings.costDetail.hint': 'Выкл.: только сумма',
       'balance.title': 'Баланс',
       'balance.noKey': 'DEEPSEEK_API_KEY не настроен',
       'balance.error': 'Не удалось прочитать баланс',
@@ -761,6 +777,8 @@ window.__ModuleLoader__.load({
       'settings.rememberRange.hint': 'Reabrir com o último período',
       'settings.liveRate': 'Taxa de câmbio ao vivo',
       'settings.fixedRate': 'Taxa fixa',
+      'settings.costDetail': 'Detalhamento',
+      'settings.costDetail.hint': 'Desativado: apenas o total',
       'balance.title': 'Saldo',
       'balance.noKey': 'DEEPSEEK_API_KEY não está configurada',
       'balance.error': 'Não foi possível ler o saldo',
@@ -1211,8 +1229,14 @@ window.__ModuleLoader__.load({
       ];
     }
 
-    function CostDetails({ t, costText, averageText, sections, period }) {
+    function CostDetails({ t, costText, averageText, sections, period, detailed }) {
       const PeriodIcon = period === 'peak' ? IconSun : IconMoon;
+      if (!detailed) {
+        return h('div', { className: 'dss-cost-dialog', role: 'dialog', 'aria-label': t('kpi.cost') },
+          h('div', { className: 'dss-cost-dialog-title' },
+            h('span', null, t('kpi.cost')),
+            h('span', null, costText)));
+      }
       return h('div', { className: 'dss-cost-dialog', role: 'dialog', 'aria-label': t('kpi.cost') },
         h('div', { className: 'dss-cost-dialog-title' },
           h('span', null, t('kpi.cost')),
@@ -1284,7 +1308,7 @@ window.__ModuleLoader__.load({
           onClick: () => setOpen((value) => !value),
         },
           h(IconCost, { size: 14 }),
-          h('span', { className: 'dss-composer-pill-label' }, `${symbol}${cost.toFixed(2)}\u2003·\u2003${symbol}${average.value}/${average.unit}`),
+          h('span', { className: 'dss-composer-pill-label' }, `${symbol}${cost.toFixed(2)}\u00A0·\u00A0${symbol}${average.value}/${average.unit}`),
           h('span', { className: 'dss-composer-pill-period', title: periodLabel },
             h(period === 'peak' ? IconSun : IconMoon, { size: 12 }))),
         open ? h(CostDetails, {
@@ -1293,6 +1317,7 @@ window.__ModuleLoader__.load({
           averageText,
           sections: usageSections(usage, pricing.prices, currency, rate, symbol, t),
           period,
+          detailed: prefs.detailedCost,
         }) : null);
     }
 
@@ -1338,6 +1363,7 @@ window.__ModuleLoader__.load({
           averageText,
           sections: usageSections(usage, pricing.prices, currency, rate, symbol, t),
           period,
+          detailed: prefs.detailedCost,
         }) : null);
     }
 
@@ -1703,6 +1729,7 @@ window.__ModuleLoader__.load({
                 },
               }),
               h('span', { className: 'dss-settings-rate-unit' }, 'CNY / USD'))) : null,
+          toggleRow(t('settings.costDetail'), t('settings.costDetail.hint'), prefs.detailedCost, 'detailedCost'),
           toggleRow(t('settings.composer'), null, prefs.showComposerCost, 'showComposerCost'),
           toggleRow(t('settings.turn'), null, prefs.showTurnCost, 'showTurnCost'),
           toggleRow(t('settings.rememberRange'), t('settings.rememberRange.hint'), prefs.rememberRange, 'rememberRange')) : null);
