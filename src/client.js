@@ -14,6 +14,58 @@ window.__ModuleLoader__.load({
       output: '#8b7cf6',
     };
 
+    const PREF_KEY = 'dsh-session-stats-viewer.preferences';
+    const RANGE_IDS = ['24h', '7d', '14d', '30d', 'all'];
+    const DEFAULT_PREFERENCES = {
+      showComposerCost: true,
+      showTurnCost: true,
+      rememberRange: true,
+      range: '7d',
+    };
+    const preferenceListeners = new Set();
+
+    function loadPreferences() {
+      try {
+        const raw = localStorage.getItem(PREF_KEY);
+        if (raw !== null) {
+          const parsed = JSON.parse(raw);
+          if (parsed !== null && typeof parsed === 'object') {
+            return {
+              showComposerCost: parsed.showComposerCost !== false,
+              showTurnCost: parsed.showTurnCost !== false,
+              rememberRange: parsed.rememberRange !== false,
+              range: RANGE_IDS.includes(parsed.range) ? parsed.range : '7d',
+            };
+          }
+        }
+      } catch {
+        /* Preferences are best effort. */
+      }
+      return { ...DEFAULT_PREFERENCES };
+    }
+
+    let preferences = loadPreferences();
+
+    function savePreferences(patch) {
+      preferences = { ...preferences, ...patch };
+      try {
+        localStorage.setItem(PREF_KEY, JSON.stringify(preferences));
+      } catch {
+        /* Preferences are best effort. */
+      }
+      for (const listener of preferenceListeners) listener();
+    }
+
+    function usePreferences() {
+      const [, setTick] = React.useState(0);
+      React.useEffect(() => {
+        const listener = () => setTick((value) => value + 1);
+        preferenceListeners.add(listener);
+        return () => { preferenceListeners.delete(listener); };
+      }, []);
+      return preferences;
+    }
+
     const zh = {
       'nav.title': '会话统计',
       'page.title': '会话统计',
@@ -82,6 +134,11 @@ window.__ModuleLoader__.load({
       'state.empty': '这段时间还没有会话数据。',
       'footer.note': '成本按 Token 单价估算，仅供参考。',
       'updated': '更新于 {time}',
+      'settings.title': '显示设置',
+      'settings.composer': '输入栏成本',
+      'settings.turn': '每轮成本',
+      'settings.rememberRange': '记住时间范围',
+      'settings.rememberRange.hint': '下次打开沿用上次选择',
     };
 
     const en = {
@@ -152,6 +209,11 @@ window.__ModuleLoader__.load({
       'state.empty': 'No session data for this period yet.',
       'footer.note': 'Cost is estimated from token prices and is informational only.',
       'updated': 'Updated {time}',
+      'settings.title': 'Display settings',
+      'settings.composer': 'Composer cost',
+      'settings.turn': 'Turn cost',
+      'settings.rememberRange': 'Remember time range',
+      'settings.rememberRange.hint': 'Reopen with the last range',
     };
 
     const ja = {
@@ -222,6 +284,11 @@ window.__ModuleLoader__.load({
       'state.empty': 'この期間にはまだセッションがありません。',
       'footer.note': 'コストは Token 単価による推定値であり、参考情報です。',
       'updated': '{time} に更新',
+      'settings.title': '表示設定',
+      'settings.composer': '入力欄のコスト',
+      'settings.turn': 'ターンごとのコスト',
+      'settings.rememberRange': '期間を記憶',
+      'settings.rememberRange.hint': '次回も前回の期間を使用',
     };
 
     const es = {
@@ -292,6 +359,11 @@ window.__ModuleLoader__.load({
       'state.empty': 'Aún no hay datos de sesión en este periodo.',
       'footer.note': 'El coste es una estimación según los precios por token; solo orientativo.',
       'updated': 'Actualizado {time}',
+      'settings.title': 'Ajustes de visualización',
+      'settings.composer': 'Coste en el compositor',
+      'settings.turn': 'Coste por turno',
+      'settings.rememberRange': 'Recordar el rango',
+      'settings.rememberRange.hint': 'Reabrir con el último rango',
     };
 
     const fr = {
@@ -362,6 +434,11 @@ window.__ModuleLoader__.load({
       'state.empty': 'Aucune donnée de session sur cette période.',
       'footer.note': 'Le coût est une estimation basée sur le prix des tokens, à titre indicatif.',
       'updated': 'Mis à jour {time}',
+      'settings.title': 'Paramètres d’affichage',
+      'settings.composer': 'Coût du compositeur',
+      'settings.turn': 'Coût par tour',
+      'settings.rememberRange': 'Mémoriser la période',
+      'settings.rememberRange.hint': 'Rouvrir avec la dernière période',
     };
 
     const de = {
@@ -432,6 +509,11 @@ window.__ModuleLoader__.load({
       'state.empty': 'In diesem Zeitraum gibt es noch keine Sitzungsdaten.',
       'footer.note': 'Die Kosten sind eine Schätzung anhand der Token-Preise und nur zur Orientierung.',
       'updated': 'Aktualisiert {time}',
+      'settings.title': 'Anzeigeeinstellungen',
+      'settings.composer': 'Composer-Kosten',
+      'settings.turn': 'Kosten pro Runde',
+      'settings.rememberRange': 'Zeitraum merken',
+      'settings.rememberRange.hint': 'Beim nächsten Öffnen letzten Zeitraum verwenden',
     };
 
     const ru = {
@@ -502,6 +584,11 @@ window.__ModuleLoader__.load({
       'state.empty': 'За этот период данных о сессиях еще нет.',
       'footer.note': 'Стоимость оценена по цене токенов и носит справочный характер.',
       'updated': 'Обновлено {time}',
+      'settings.title': 'Настройки отображения',
+      'settings.composer': 'Стоимость в поле ввода',
+      'settings.turn': 'Стоимость за ход',
+      'settings.rememberRange': 'Запоминать период',
+      'settings.rememberRange.hint': 'Открывать с последним периодом',
     };
 
     const pt = {
@@ -572,6 +659,11 @@ window.__ModuleLoader__.load({
       'state.empty': 'Ainda não há dados de sessão neste período.',
       'footer.note': 'O custo é uma estimativa com base nos preços dos tokens e serve apenas como referência.',
       'updated': 'Atualizado {time}',
+      'settings.title': 'Configurações de exibição',
+      'settings.composer': 'Custo do compositor',
+      'settings.turn': 'Custo por turno',
+      'settings.rememberRange': 'Lembrar o período',
+      'settings.rememberRange.hint': 'Reabrir com o último período',
     };
 
     const CSS = `
@@ -587,11 +679,40 @@ window.__ModuleLoader__.load({
 .dss-tab:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent);color:var(--dsw-alias-label-primary)}
 .dss-tab[aria-pressed="true"]{background:color-mix(in srgb,var(--dsw-alias-label-primary) 8%,transparent);color:var(--dsw-alias-label-primary);font-weight:500}
 .dss-tab:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
-.dss-composer-pill{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;max-width:100%;padding:1px 8px;border:none;border-radius:var(--dsw-radius-sm);background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px));font-variant-numeric:tabular-nums;white-space:nowrap}
+.dss-composer-pill{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;max-width:100%;padding:1px 8px;border:none;border-radius:var(--dsw-radius-sm);background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px));font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
+.dss-composer-pill:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}
+.dss-composer-pill:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
 .dss-composer-pill svg{width:14px;height:14px;flex:none}
 .dss-composer-pill-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .dss-composer-pill-sep{color:var(--dsw-alias-separator-primary);margin:0 6px}
-.dss-turn-cost{display:flex;align-items:center;justify-content:flex-end;gap:5px;padding:1px 2px 0;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px;font-variant-numeric:tabular-nums}
+.dss-cost-anchor{position:relative;display:inline-flex;min-width:0;max-width:100%}
+.dss-cost-dialog{position:absolute;right:0;bottom:calc(100% + 8px);z-index:30;width:236px;box-sizing:border-box;padding:10px 12px;border-radius:10px;background:var(--dsw-alias-bg-overlay);border:.5px solid var(--dsw-alias-border-l1);box-shadow:0 10px 28px rgba(0,0,0,.18);color:var(--dsw-alias-label-primary);font-size:11.5px;line-height:17px;text-align:left}
+.dss-cost-dialog-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12px;font-weight:600;line-height:18px}
+.dss-cost-dialog-title span:last-child{margin-left:auto;font-variant-numeric:tabular-nums}
+.dss-cost-dialog-sub{margin-top:2px;color:var(--dsw-alias-label-secondary);font-size:10.5px;line-height:15px;text-align:right}
+.dss-cost-dialog-rule{height:.5px;background:var(--dsw-alias-border-l1);margin:8px 0 6px}
+.dss-cost-dialog-rows{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:0}
+.dss-cost-dialog-rows dt{color:var(--dsw-alias-label-secondary)}
+.dss-cost-dialog-rows dd{margin:0;text-align:right;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}
+.dss-turn-anchor{position:relative;display:flex;justify-content:flex-end;width:100%}
+.dss-turn-cost{display:flex;align-items:center;justify-content:flex-end;gap:5px;padding:1px 2px 0;border:none;background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:11px;line-height:16px;font-variant-numeric:tabular-nums;cursor:pointer}
+.dss-turn-cost:hover{color:var(--dsw-alias-label-secondary)}
+.dss-turn-cost:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px;border-radius:5px}
+.dss-icon-btn{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer}
+.dss-icon-btn:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent);color:var(--dsw-alias-label-primary)}
+.dss-icon-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.dss-settings-wrap{position:relative;display:inline-flex}
+.dss-settings-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:25;width:236px;box-sizing:border-box;padding:8px;border-radius:12px;background:var(--dsw-alias-bg-overlay);border:.5px solid var(--dsw-alias-border-l1);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.dss-settings-title{padding:4px 6px 6px;font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary);font-weight:600}
+.dss-settings-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:7px 6px;border:none;border-radius:7px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.dss-settings-row:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent)}
+.dss-settings-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
+.dss-settings-label{font-size:12px;line-height:17px;color:var(--dsw-alias-label-primary)}
+.dss-settings-hint{font-size:10.5px;line-height:14px;color:var(--dsw-alias-label-secondary)}
+.dss-switch{position:relative;flex:none;width:28px;height:16px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 16%,transparent);transition:background .15s ease}
+.dss-switch[data-on="true"]{background:var(--dsw-alias-brand-primary)}
+.dss-switch-knob{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s ease}
+.dss-switch[data-on="true"] .dss-switch-knob{transform:translateX(12px)}
 .dss-body{width:100%;max-width:1040px;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:1px 0 44px}
 .dss-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .dss-row{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:14px;align-items:stretch}
@@ -808,6 +929,13 @@ window.__ModuleLoader__.load({
       return strokeSvg([h('path', { key: 'a', d: 'M6.2 3.5 10.7 8l-4.5 4.5' })], size);
     }
 
+    function IconGear({ size = 14 }) {
+      return strokeSvg([
+        h('circle', { key: 'a', cx: 8, cy: 8, r: 2.1 }),
+        h('path', { key: 'b', d: 'M8 1.8v1.3M8 12.9v1.3M1.8 8h1.3M12.9 8h1.3M3.6 3.6l.9.9M11.5 11.5l.9.9M12.4 3.6l-.9.9M4.5 11.5l-.9.9' }),
+      ], size);
+    }
+
     function Segmented({ options, value, onChange, ariaLabel }) {
       return h('div', { className: 'dss-tabs', role: 'group', 'aria-label': ariaLabel },
         options.map((option) => h('button', {
@@ -895,6 +1023,10 @@ window.__ModuleLoader__.load({
       return typeof value === 'number' && Number.isFinite(value) ? value : 0;
     }
 
+    function formatExactTokens(value) {
+      return Math.round(countOf(value)).toLocaleString('en-US');
+    }
+
     function usageTotal(usage) {
       const direct = countOf(usage.totalTokens);
       if (direct > 0) return direct;
@@ -910,10 +1042,64 @@ window.__ModuleLoader__.load({
       return (input * prices.input + cacheRead * prices.cacheRead + cacheWrite * prices.cacheWrite + output * prices.output) / 1000000;
     }
 
+    function usageRows(usage, t) {
+      const input = countOf(usage.uncachedInputTokens) + countOf(usage.input);
+      const cacheRead = countOf(usage.cacheReadTokens) + countOf(usage.cacheRead);
+      const cacheWrite = countOf(usage.cacheWriteTokens) + countOf(usage.cacheWrite);
+      const output = countOf(usage.outputTokens) + countOf(usage.output);
+      const prompt = input + cacheRead + cacheWrite;
+      return [
+        [t('kpi.tokens'), formatExactTokens(usageTotal(usage))],
+        [t('kpi.cache'), prompt > 0 ? `${((cacheRead / prompt) * 100).toFixed(1)}%` : '—'],
+        [t('legend.input'), formatExactTokens(input)],
+        [t('legend.cacheRead'), formatExactTokens(cacheRead)],
+        [t('legend.cacheWrite'), formatExactTokens(cacheWrite)],
+        [t('legend.output'), formatExactTokens(output)],
+      ];
+    }
+
+    function CostDetails({ t, costText, averageText, rows }) {
+      return h('div', { className: 'dss-cost-dialog', role: 'dialog', 'aria-label': t('kpi.cost') },
+        h('div', { className: 'dss-cost-dialog-title' },
+          h('span', null, t('kpi.cost')),
+          h('span', null, costText)),
+        averageText !== null ? h('div', { className: 'dss-cost-dialog-sub' }, averageText) : null,
+        h('div', { className: 'dss-cost-dialog-rule' }),
+        h('dl', { className: 'dss-cost-dialog-rows' },
+          rows.map(([label, value], index) => h(React.Fragment, { key: index },
+            h('dt', null, label),
+            h('dd', null, value)))));
+    }
+
+    function useCostDialog(open, setOpen) {
+      const rootRef = React.useRef(null);
+      React.useEffect(() => {
+        if (!open) return undefined;
+        const onPointerDown = (event) => {
+          if (rootRef.current !== null && rootRef.current.contains(event.target)) return;
+          setOpen(false);
+        };
+        const onKeyDown = (event) => {
+          if (event.key === 'Escape') setOpen(false);
+        };
+        document.addEventListener('pointerdown', onPointerDown);
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+          document.removeEventListener('pointerdown', onPointerDown);
+          document.removeEventListener('keydown', onKeyDown);
+        };
+      }, [open, setOpen]);
+      return rootRef;
+    }
+
     function ComposerCostPill({ useProjection, t, localeService }) {
+      const prefs = usePreferences();
+      const [open, setOpen] = React.useState(false);
+      const rootRef = useCostDialog(open, setOpen);
       const usage = useProjection('tokenUsage');
       const pricing = usePricing();
       const currency = useLocaleCurrency(localeService);
+      if (!prefs.showComposerCost) return null;
       if (usage === undefined || usage === null || pricing === null) return null;
       const total = usageTotal(usage);
       if (total <= 0) return null;
@@ -922,14 +1108,28 @@ window.__ModuleLoader__.load({
       const perMillionCny = (costCny / total) * 1000000;
       const average = averagePriceUnit(currency === 'usd' ? perMillionCny / pricing.rate : perMillionCny);
       const symbol = currency === 'usd' ? '$' : '¥';
-      return h('span', { className: 'dss-composer-pill', 'data-composer-stat': 'session-cost', title: t('kpi.cost.avg', { value: `${symbol}${average.value}`, unit: average.unit }) },
-        h(IconCost, { size: 14 }),
-        h('span', { className: 'dss-composer-pill-label' }, `${symbol}${cost.toFixed(2)}`),
-        h('span', { className: 'dss-composer-pill-sep', 'aria-hidden': 'true' }, '·'),
-        h('span', { className: 'dss-composer-pill-label' }, `${symbol}${average.value} / ${average.unit}`));
+      const averageText = t('kpi.cost.avg', { value: `${symbol}${average.value}`, unit: average.unit });
+      return h('span', { className: 'dss-cost-anchor', ref: rootRef },
+        h('button', {
+          type: 'button',
+          className: 'dss-composer-pill',
+          'data-composer-stat': 'session-cost',
+          'aria-haspopup': 'dialog',
+          'aria-expanded': open,
+          title: averageText,
+          onClick: () => setOpen((value) => !value),
+        },
+          h(IconCost, { size: 14 }),
+          h('span', { className: 'dss-composer-pill-label' }, `${symbol}${cost.toFixed(2)}`),
+          h('span', { className: 'dss-composer-pill-sep', 'aria-hidden': 'true' }, '·'),
+          h('span', { className: 'dss-composer-pill-label' }, `${symbol}${average.value}/${average.unit}`)),
+        open ? h(CostDetails, { t, costText: `${symbol}${cost.toFixed(2)}`, averageText, rows: usageRows(usage, t) }) : null);
     }
 
     function TurnCostLine({ turn, useChat, t, localeService }) {
+      const prefs = usePreferences();
+      const [open, setOpen] = React.useState(false);
+      const rootRef = useCostDialog(open, setOpen);
       const pricing = usePricing();
       const currency = useLocaleCurrency(localeService);
       const usage = useChat((snapshot) => {
@@ -942,15 +1142,26 @@ window.__ModuleLoader__.load({
         }
         return undefined;
       });
+      if (!prefs.showTurnCost) return null;
       if (usage === undefined || usage === null || pricing === null) return null;
       const total = usageTotal(usage);
       if (total <= 0) return null;
       const costCny = priceUsage(usage, pricing.prices);
       const cost = currency === 'usd' ? costCny / pricing.rate : costCny;
       const symbol = currency === 'usd' ? '$' : '¥';
-      return h('div', { className: 'dss-turn-cost' },
-        h(IconCost, { size: 12 }),
-        h('span', null, `${t('kpi.cost')} ${symbol}${cost.toFixed(2)}`));
+      const average = averagePriceUnit(currency === 'usd' ? (costCny / total) * 1000000 / pricing.rate : (costCny / total) * 1000000);
+      const averageText = t('kpi.cost.avg', { value: `${symbol}${average.value}`, unit: average.unit });
+      return h('span', { className: 'dss-turn-anchor', ref: rootRef },
+        h('button', {
+          type: 'button',
+          className: 'dss-turn-cost',
+          'aria-haspopup': 'dialog',
+          'aria-expanded': open,
+          onClick: () => setOpen((value) => !value),
+        },
+          h(IconCost, { size: 12 }),
+          h('span', null, `${t('kpi.cost')} ${symbol}${cost.toFixed(2)}`)),
+        open ? h(CostDetails, { t, costText: `${symbol}${cost.toFixed(2)}`, averageText, rows: usageRows(usage, t) }) : null);
     }
 
     function BarTooltip({ point, t, left, bucket, money, symbol }) {
@@ -1167,6 +1378,7 @@ window.__ModuleLoader__.load({
             rows.map((session, index) => {
               const shown = shownFor(session);
               const average = avgFor(session);
+              const secondary = average === null ? shown.secondary : `${shown.secondary} · ${average}`;
               return h('button', {
                 key: session.id,
                 type: 'button',
@@ -1181,8 +1393,7 @@ window.__ModuleLoader__.load({
                     [session.workspace, t('ranking.turns', { turns: session.turns })].filter(Boolean).join(' · '))),
                 h('span', { className: 'dss-rank-nums' },
                   h('span', { className: 'dss-rank-tokens' }, shown.primary),
-                  h('span', { className: 'dss-rank-cost' }, shown.secondary),
-                  average !== null ? h('span', { className: 'dss-rank-avg' }, average) : null),
+                  h('span', { className: 'dss-rank-cost' }, secondary)),
                 h('span', { className: 'dss-rank-chevron' }, h(IconChevron, { size: 13 })));
             })),
             sessions.length > 6
@@ -1242,6 +1453,53 @@ window.__ModuleLoader__.load({
         models.length === 0
           ? h('div', { className: 'dss-empty' }, t('models.empty'))
           : h('div', { style: { marginTop: 8 } }, rows));
+    }
+
+    function SettingsButton({ t }) {
+      const prefs = usePreferences();
+      const [open, setOpen] = React.useState(false);
+      const rootRef = React.useRef(null);
+      React.useEffect(() => {
+        if (!open) return undefined;
+        const onPointerDown = (event) => {
+          if (rootRef.current !== null && rootRef.current.contains(event.target)) return;
+          setOpen(false);
+        };
+        const onKeyDown = (event) => {
+          if (event.key === 'Escape') setOpen(false);
+        };
+        document.addEventListener('pointerdown', onPointerDown);
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+          document.removeEventListener('pointerdown', onPointerDown);
+          document.removeEventListener('keydown', onKeyDown);
+        };
+      }, [open]);
+      const toggleRow = (label, hint, value, key) => h('button', {
+        type: 'button',
+        className: 'dss-settings-row',
+        role: 'switch',
+        'aria-checked': value,
+        onClick: () => savePreferences({ [key]: !value }),
+      },
+        h('span', { className: 'dss-settings-copy' },
+          h('span', { className: 'dss-settings-label' }, label),
+          hint ? h('span', { className: 'dss-settings-hint' }, hint) : null),
+        h('span', { className: 'dss-switch', 'data-on': value }, h('span', { className: 'dss-switch-knob' })));
+      return h('div', { className: 'dss-settings-wrap', ref: rootRef },
+        h('button', {
+          type: 'button',
+          className: 'dss-icon-btn',
+          'aria-label': t('settings.title'),
+          'aria-haspopup': 'dialog',
+          'aria-expanded': open,
+          onClick: () => setOpen((value) => !value),
+        }, h(IconGear, { size: 15 })),
+        open ? h('div', { className: 'dss-settings-panel', role: 'dialog', 'aria-label': t('settings.title') },
+          h('div', { className: 'dss-settings-title' }, t('settings.title')),
+          toggleRow(t('settings.composer'), null, prefs.showComposerCost, 'showComposerCost'),
+          toggleRow(t('settings.turn'), null, prefs.showTurnCost, 'showTurnCost'),
+          toggleRow(t('settings.rememberRange'), t('settings.rememberRange.hint'), prefs.rememberRange, 'rememberRange')) : null);
     }
 
     function PanelBody({ payload, range, currency, setRange, setCurrency, error, loading, retry, refreshing, openSession, t }) {
@@ -1355,7 +1613,8 @@ window.__ModuleLoader__.load({
           h('div', { className: 'dss-controls' },
             h(Segmented, { ariaLabel: t('page.title'), options: rangeOptions, value: range, onChange: setRange }),
             h('span', { className: 'dss-sep', 'aria-hidden': 'true' }),
-            h(Segmented, { ariaLabel: t('kpi.cost'), options: currencyOptions, value: currency, onChange: setCurrency }))),
+            h(Segmented, { ariaLabel: t('kpi.cost'), options: currencyOptions, value: currency, onChange: setCurrency }),
+            h(SettingsButton, { t }))),
         h('div', { className: 'dss-body' }, content));
     }
 
@@ -1365,6 +1624,7 @@ window.__ModuleLoader__.load({
 
     function SessionStatsPage(props) {
       const { t, openSession, localeService } = props;
+      const prefs = usePreferences();
       const readActiveLocale = () => {
         if (localeService === null || typeof localeService !== 'object' || typeof localeService.getSnapshot !== 'function') return 'zh';
         try {
@@ -1375,7 +1635,7 @@ window.__ModuleLoader__.load({
         }
       };
       const activeLocale = readActiveLocale();
-      const [range, setRange] = React.useState('7d');
+      const [range, setRange] = React.useState(() => (prefs.rememberRange && RANGE_IDS.includes(prefs.range) ? prefs.range : '7d'));
       const [currency, setCurrency] = React.useState(() => defaultCurrencyFor(activeLocale));
       const [currencyTouched, setCurrencyTouched] = React.useState(false);
       const [payload, setPayload] = React.useState(null);
@@ -1394,6 +1654,10 @@ window.__ModuleLoader__.load({
       React.useEffect(() => {
         if (!currencyTouched) setCurrency(defaultCurrencyFor(activeLocale));
       }, [activeLocale, currencyTouched]);
+
+      React.useEffect(() => {
+        if (prefs.rememberRange) savePreferences({ range });
+      }, [range, prefs.rememberRange]);
 
       React.useEffect(() => {
         let disposed = false;
