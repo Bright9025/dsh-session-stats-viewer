@@ -140,6 +140,18 @@ Costs are **estimates**. Default prices (CNY per 1M tokens) live in `cordis.patc
 When `liveRate` is enabled the plugin calls `open.er-api.com` once a day. Offline or failed
 requests automatically use `cnyPerUsd`; set `liveRate: false` to keep the exchange rate fixed.
 
+### Display settings
+
+The gear button at the top right opens display settings:
+
+- **Live exchange rate**: turn it off to use the editable fixed rate below (CNY / USD)
+- **Composer cost**: show or hide the session-cost pill below the composer
+- **Turn cost**: show or hide the estimated cost in each turn's action row
+- **Remember time range**: reopen with the last range (for example, keep 14 days)
+
+Preferences live in the browser's `localStorage` and affect only this browser; the Host's
+`pricing.liveRate` controls whether a live rate may be fetched.
+
 ### Account balance
 
 The page title area shows the DeepSeek account balance. The Host resolves `DEEPSEEK_API_KEY`

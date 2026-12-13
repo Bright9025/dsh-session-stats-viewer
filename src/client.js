@@ -20,6 +20,8 @@ window.__ModuleLoader__.load({
       showComposerCost: true,
       showTurnCost: true,
       rememberRange: true,
+      liveRate: true,
+      fixedRate: 7.2,
       range: '7d',
     };
     const preferenceListeners = new Set();
@@ -34,6 +36,8 @@ window.__ModuleLoader__.load({
               showComposerCost: parsed.showComposerCost !== false,
               showTurnCost: parsed.showTurnCost !== false,
               rememberRange: parsed.rememberRange !== false,
+              liveRate: parsed.liveRate !== false,
+              fixedRate: Number.isFinite(Number(parsed.fixedRate)) && Number(parsed.fixedRate) > 0 ? Number(parsed.fixedRate) : 7.2,
               range: RANGE_IDS.includes(parsed.range) ? parsed.range : '7d',
             };
           }
@@ -139,6 +143,8 @@ window.__ModuleLoader__.load({
       'settings.turn': '每轮成本',
       'settings.rememberRange': '记住时间范围',
       'settings.rememberRange.hint': '下次打开沿用上次选择',
+      'settings.liveRate': '实时汇率',
+      'settings.fixedRate': '固定汇率',
       'balance.title': '余额',
       'balance.noKey': '未配置 DEEPSEEK_API_KEY',
       'balance.error': '余额读取失败',
@@ -217,6 +223,8 @@ window.__ModuleLoader__.load({
       'settings.turn': 'Turn cost',
       'settings.rememberRange': 'Remember time range',
       'settings.rememberRange.hint': 'Reopen with the last range',
+      'settings.liveRate': 'Live exchange rate',
+      'settings.fixedRate': 'Fixed rate',
       'balance.title': 'Balance',
       'balance.noKey': 'DEEPSEEK_API_KEY is not configured',
       'balance.error': 'Could not read balance',
@@ -295,6 +303,8 @@ window.__ModuleLoader__.load({
       'settings.turn': 'ターンごとのコスト',
       'settings.rememberRange': '期間を記憶',
       'settings.rememberRange.hint': '次回も前回の期間を使用',
+      'settings.liveRate': 'リアルタイム為替',
+      'settings.fixedRate': '固定レート',
       'balance.title': '残高',
       'balance.noKey': 'DEEPSEEK_API_KEY が未設定です',
       'balance.error': '残高を取得できません',
@@ -373,6 +383,8 @@ window.__ModuleLoader__.load({
       'settings.turn': 'Coste por turno',
       'settings.rememberRange': 'Recordar el rango',
       'settings.rememberRange.hint': 'Reabrir con el último rango',
+      'settings.liveRate': 'Tipo de cambio en vivo',
+      'settings.fixedRate': 'Tipo fijo',
       'balance.title': 'Saldo',
       'balance.noKey': 'DEEPSEEK_API_KEY no está configurada',
       'balance.error': 'No se pudo leer el saldo',
@@ -451,6 +463,8 @@ window.__ModuleLoader__.load({
       'settings.turn': 'Coût par tour',
       'settings.rememberRange': 'Mémoriser la période',
       'settings.rememberRange.hint': 'Rouvrir avec la dernière période',
+      'settings.liveRate': 'Taux de change en direct',
+      'settings.fixedRate': 'Taux fixe',
       'balance.title': 'Solde',
       'balance.noKey': 'DEEPSEEK_API_KEY n’est pas configurée',
       'balance.error': 'Impossible de lire le solde',
@@ -529,6 +543,8 @@ window.__ModuleLoader__.load({
       'settings.turn': 'Kosten pro Runde',
       'settings.rememberRange': 'Zeitraum merken',
       'settings.rememberRange.hint': 'Beim nächsten Öffnen letzten Zeitraum verwenden',
+      'settings.liveRate': 'Live-Wechselkurs',
+      'settings.fixedRate': 'Fester Kurs',
       'balance.title': 'Guthaben',
       'balance.noKey': 'DEEPSEEK_API_KEY ist nicht konfiguriert',
       'balance.error': 'Guthaben konnte nicht gelesen werden',
@@ -607,6 +623,8 @@ window.__ModuleLoader__.load({
       'settings.turn': 'Стоимость за ход',
       'settings.rememberRange': 'Запоминать период',
       'settings.rememberRange.hint': 'Открывать с последним периодом',
+      'settings.liveRate': 'Текущий курс',
+      'settings.fixedRate': 'Фиксированный курс',
       'balance.title': 'Баланс',
       'balance.noKey': 'DEEPSEEK_API_KEY не настроен',
       'balance.error': 'Не удалось прочитать баланс',
@@ -685,6 +703,8 @@ window.__ModuleLoader__.load({
       'settings.turn': 'Custo por turno',
       'settings.rememberRange': 'Lembrar o período',
       'settings.rememberRange.hint': 'Reabrir com o último período',
+      'settings.liveRate': 'Taxa de câmbio ao vivo',
+      'settings.fixedRate': 'Taxa fixa',
       'balance.title': 'Saldo',
       'balance.noKey': 'DEEPSEEK_API_KEY não está configurada',
       'balance.error': 'Não foi possível ler o saldo',
@@ -735,6 +755,11 @@ window.__ModuleLoader__.load({
 .dss-settings-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
 .dss-settings-label{font-size:12px;line-height:17px;color:var(--dsw-alias-label-primary)}
 .dss-settings-hint{font-size:10.5px;line-height:14px;color:var(--dsw-alias-label-secondary)}
+.dss-settings-rate{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 8px}
+.dss-settings-rate-field{display:inline-flex;align-items:center;gap:5px}
+.dss-settings-rate-field input{box-sizing:border-box;width:64px;height:24px;padding:0 6px;border:.5px solid var(--dsw-alias-border-l2);border-radius:6px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:11.5px;text-align:right;font-variant-numeric:tabular-nums;outline:none}
+.dss-settings-rate-field input:focus{border-color:var(--dsw-alias-brand-primary)}
+.dss-settings-rate-unit{font-size:10px;line-height:14px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
 .dss-switch{position:relative;flex:none;width:28px;height:16px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 16%,transparent);transition:background .15s ease}
 .dss-switch[data-on="true"]{background:var(--dsw-alias-brand-primary)}
 .dss-switch-knob{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s ease}
@@ -957,8 +982,8 @@ window.__ModuleLoader__.load({
 
     function IconGear({ size = 14 }) {
       return strokeSvg([
-        h('circle', { key: 'a', cx: 8, cy: 8, r: 2.1 }),
-        h('path', { key: 'b', d: 'M8 1.8v1.3M8 12.9v1.3M1.8 8h1.3M12.9 8h1.3M3.6 3.6l.9.9M11.5 11.5l.9.9M12.4 3.6l-.9.9M4.5 11.5l-.9.9' }),
+        h('path', { key: 'a', d: 'M6.8 1.6h2.4l.3 1.7.8.4 1.5-.9 1.7 1.7-.9 1.5.4.8 1.7.3v2.4l-1.7.3-.4.8.9 1.5-1.7 1.7-1.5-.9-.8.4-.3 1.7H6.8l-.3-1.7-.8-.4-1.5.9-1.7-1.7.9-1.5-.4-.8-1.7-.3V6.8l1.7-.3.4-.8-.9-1.5 1.7-1.7 1.5.9.8-.4.3-1.7Z' }),
+        h('circle', { key: 'b', cx: 8, cy: 8, r: 2.1 }),
       ], size);
     }
 
@@ -1130,9 +1155,10 @@ window.__ModuleLoader__.load({
       const total = usageTotal(usage);
       if (total <= 0) return null;
       const costCny = priceUsage(usage, pricing.prices);
-      const cost = currency === 'usd' ? costCny / pricing.rate : costCny;
+      const rate = prefs.liveRate ? pricing.rate : (Number.isFinite(prefs.fixedRate) && prefs.fixedRate > 0 ? prefs.fixedRate : 7.2);
+      const cost = currency === 'usd' ? costCny / rate : costCny;
       const perMillionCny = (costCny / total) * 1000000;
-      const average = averagePriceUnit(currency === 'usd' ? perMillionCny / pricing.rate : perMillionCny);
+      const average = averagePriceUnit(currency === 'usd' ? perMillionCny / rate : perMillionCny);
       const symbol = currency === 'usd' ? '$' : '¥';
       const averageText = t('kpi.cost.avg', { value: `${symbol}${average.value}`, unit: average.unit });
       return h('span', { className: 'dss-cost-anchor', ref: rootRef },
@@ -1171,9 +1197,10 @@ window.__ModuleLoader__.load({
       const total = usageTotal(usage);
       if (total <= 0) return null;
       const costCny = priceUsage(usage, pricing.prices);
-      const cost = currency === 'usd' ? costCny / pricing.rate : costCny;
+      const rate = prefs.liveRate ? pricing.rate : (Number.isFinite(prefs.fixedRate) && prefs.fixedRate > 0 ? prefs.fixedRate : 7.2);
+      const cost = currency === 'usd' ? costCny / rate : costCny;
       const symbol = currency === 'usd' ? '$' : '¥';
-      const average = averagePriceUnit(currency === 'usd' ? (costCny / total) * 1000000 / pricing.rate : (costCny / total) * 1000000);
+      const average = averagePriceUnit(currency === 'usd' ? (costCny / total) * 1000000 / rate : (costCny / total) * 1000000);
       const averageText = t('kpi.cost.avg', { value: `${symbol}${average.value}`, unit: average.unit });
       return h('span', { className: 'dss-action-cost-anchor', ref: rootRef },
         h('button', {
@@ -1483,7 +1510,11 @@ window.__ModuleLoader__.load({
     function SettingsButton({ t }) {
       const prefs = usePreferences();
       const [open, setOpen] = React.useState(false);
+      const [rateDraft, setRateDraft] = React.useState(String(prefs.fixedRate));
       const rootRef = React.useRef(null);
+      React.useEffect(() => {
+        setRateDraft(String(prefs.fixedRate));
+      }, [prefs.fixedRate]);
       React.useEffect(() => {
         if (!open) return undefined;
         const onPointerDown = (event) => {
@@ -1500,6 +1531,11 @@ window.__ModuleLoader__.load({
           document.removeEventListener('keydown', onKeyDown);
         };
       }, [open]);
+      const commitRate = () => {
+        const value = Number(rateDraft);
+        if (Number.isFinite(value) && value > 0 && value <= 100) savePreferences({ fixedRate: value });
+        else setRateDraft(String(prefs.fixedRate));
+      };
       const toggleRow = (label, hint, value, key) => h('button', {
         type: 'button',
         className: 'dss-settings-row',
@@ -1522,6 +1558,26 @@ window.__ModuleLoader__.load({
         }, h(IconGear, { size: 15 })),
         open ? h('div', { className: 'dss-settings-panel', role: 'dialog', 'aria-label': t('settings.title') },
           h('div', { className: 'dss-settings-title' }, t('settings.title')),
+          toggleRow(t('settings.liveRate'), null, prefs.liveRate, 'liveRate'),
+          !prefs.liveRate ? h('div', { className: 'dss-settings-rate' },
+            h('span', { className: 'dss-settings-label' }, t('settings.fixedRate')),
+            h('span', { className: 'dss-settings-rate-field' },
+              h('input', {
+                type: 'number',
+                min: '0.01',
+                max: '100',
+                step: '0.01',
+                value: rateDraft,
+                onChange: (event) => setRateDraft(event.target.value),
+                onBlur: commitRate,
+                onKeyDown: (event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    commitRate();
+                  }
+                },
+              }),
+              h('span', { className: 'dss-settings-rate-unit' }, 'CNY / USD'))) : null,
           toggleRow(t('settings.composer'), null, prefs.showComposerCost, 'showComposerCost'),
           toggleRow(t('settings.turn'), null, prefs.showTurnCost, 'showTurnCost'),
           toggleRow(t('settings.rememberRange'), t('settings.rememberRange.hint'), prefs.rememberRange, 'rememberRange')) : null);
@@ -1566,9 +1622,11 @@ window.__ModuleLoader__.load({
     }
 
     function PanelBody({ payload, range, currency, setRange, setCurrency, error, loading, retry, refreshing, openSession, t }) {
+      const prefs = usePreferences();
       const view = payload ? payload.view : null;
       const runtime = payload && payload.runtime ? payload.runtime : null;
-      const rate = payload && Number.isFinite(payload.rate) && payload.rate > 0 ? payload.rate : 7.2;
+      const baseRate = payload && Number.isFinite(payload.rate) && payload.rate > 0 ? payload.rate : 7.2;
+      const rate = prefs.liveRate ? baseRate : (Number.isFinite(prefs.fixedRate) && prefs.fixedRate > 0 ? prefs.fixedRate : 7.2);
       const money = (cny) => {
         const value = typeof cny === 'number' && Number.isFinite(cny) ? cny : 0;
         return (currency === 'usd' ? value / rate : value).toFixed(2);

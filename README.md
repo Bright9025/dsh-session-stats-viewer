@@ -153,6 +153,17 @@ git clone https://github.com/Bright9025/dsh-session-stats-viewer.git
 
 > `liveRate` 开启时会每天访问一次 `open.er-api.com` 获取 USD→CNY；失败或离线时自动沿用 `cnyPerUsd`。不需要实时汇率时把它设为 `false`。
 
+### 显示设置
+
+页面右上角的齿轮按钮打开显示设置：
+
+- **实时汇率**：关闭后使用下方自定义的固定汇率（CNY / USD，可编辑）
+- **输入栏成本**：显示 / 隐藏输入框下方的会话成本 pill
+- **每轮成本**：显示 / 隐藏每轮消息操作行里的预估成本
+- **记住时间范围**：下次打开沿用上次选择（例如这次近 14 天，下次仍是近 14 天）
+
+这些偏好保存在浏览器 `localStorage`，只影响当前浏览器；Host 的 `pricing.liveRate` 控制是否允许拉取实时汇率。
+
 ### 账户余额
 
 页面标题下方会显示 DeepSeek 账户余额。Host 通过 DSH 的 credentials 服务解析 `DEEPSEEK_API_KEY`（找不到时回退同名环境变量），在服务端调用 `https://api.deepseek.com/user/balance`，key 不会下发到浏览器。
