@@ -163,7 +163,7 @@ window.__ModuleLoader__.load({
       'settings.liveRate': '实时汇率',
       'settings.fixedRate': '固定汇率',
       'settings.costDetail': '分项明细',
-      'settings.costDetail.hint': '关闭时只显示总金额',
+      'settings.costDetail.hint': '关闭时只显示各类金额，不显示单价和 Token 数',
       'settings.otherPricing': '其他模型单价',
       'settings.otherPricing.hint': '非 DeepSeek 模型按此 CNY/1M tokens 计价',
       'balance.title': '余额',
@@ -255,7 +255,7 @@ window.__ModuleLoader__.load({
       'settings.liveRate': 'Live exchange rate',
       'settings.fixedRate': 'Fixed rate',
       'settings.costDetail': 'Cost breakdown',
-      'settings.costDetail.hint': 'Off: total amount only',
+      'settings.costDetail.hint': 'Off: category amounts only; no unit prices or token counts',
       'settings.otherPricing': 'Other model prices',
       'settings.otherPricing.hint': 'Used for non-DeepSeek models (CNY / 1M tokens)',
       'balance.title': 'Balance',
@@ -347,7 +347,7 @@ window.__ModuleLoader__.load({
       'settings.liveRate': 'リアルタイム為替',
       'settings.fixedRate': '固定レート',
       'settings.costDetail': '内訳',
-      'settings.costDetail.hint': 'オフ: 合計金額のみ',
+      'settings.costDetail.hint': 'オフ: 各分類の金額のみ（単価・Token 数なし）',
       'settings.otherPricing': '他モデル単価',
       'settings.otherPricing.hint': 'DeepSeek 以外のモデルに適用（CNY / 100万 tokens）',
       'balance.title': '残高',
@@ -439,7 +439,7 @@ window.__ModuleLoader__.load({
       'settings.liveRate': 'Tipo de cambio en vivo',
       'settings.fixedRate': 'Tipo fijo',
       'settings.costDetail': 'Desglose',
-      'settings.costDetail.hint': 'Desactivado: solo el total',
+      'settings.costDetail.hint': 'Desactivado: solo importes por categoría (sin precios unitarios ni tokens)',
       'settings.otherPricing': 'Precios otros modelos',
       'settings.otherPricing.hint': 'Para modelos no DeepSeek (CNY / 1M tokens)',
       'balance.title': 'Saldo',
@@ -531,7 +531,7 @@ window.__ModuleLoader__.load({
       'settings.liveRate': 'Taux de change en direct',
       'settings.fixedRate': 'Taux fixe',
       'settings.costDetail': 'Détail',
-      'settings.costDetail.hint': 'Désactivé : total uniquement',
+      'settings.costDetail.hint': 'Désactivé : montants par catégorie uniquement (sans prix unitaire ni tokens)',
       'settings.otherPricing': 'Prix autres modèles',
       'settings.otherPricing.hint': 'Pour les modèles non DeepSeek (CNY / 1M tokens)',
       'balance.title': 'Solde',
@@ -623,7 +623,7 @@ window.__ModuleLoader__.load({
       'settings.liveRate': 'Live-Wechselkurs',
       'settings.fixedRate': 'Fester Kurs',
       'settings.costDetail': 'Aufschlüsselung',
-      'settings.costDetail.hint': 'Aus: nur Gesamtbetrag',
+      'settings.costDetail.hint': 'Aus: nur Beträge je Kategorie (ohne Stückpreis und Token)',
       'settings.otherPricing': 'Preise anderer Modelle',
       'settings.otherPricing.hint': 'Für Nicht-DeepSeek-Modelle (CNY / 1M tokens)',
       'balance.title': 'Guthaben',
@@ -715,7 +715,7 @@ window.__ModuleLoader__.load({
       'settings.liveRate': 'Текущий курс',
       'settings.fixedRate': 'Фиксированный курс',
       'settings.costDetail': 'Детализация',
-      'settings.costDetail.hint': 'Выкл.: только сумма',
+      'settings.costDetail.hint': 'Выкл.: только суммы по категориям (без цен и токенов)',
       'settings.otherPricing': 'Цены других моделей',
       'settings.otherPricing.hint': 'Для моделей не DeepSeek (CNY / 1M tokens)',
       'balance.title': 'Баланс',
@@ -807,7 +807,7 @@ window.__ModuleLoader__.load({
       'settings.liveRate': 'Taxa de câmbio ao vivo',
       'settings.fixedRate': 'Taxa fixa',
       'settings.costDetail': 'Detalhamento',
-      'settings.costDetail.hint': 'Desativado: apenas o total',
+      'settings.costDetail.hint': 'Desativado: apenas valores por categoria (sem preços unitários nem tokens)',
       'settings.otherPricing': 'Preços de outros modelos',
       'settings.otherPricing.hint': 'Para modelos não DeepSeek (CNY / 1M tokens)',
       'balance.title': 'Saldo',
@@ -844,6 +844,9 @@ window.__ModuleLoader__.load({
 .dss-cost-dialog-title span:last-child{margin-left:auto;font-variant-numeric:tabular-nums}
 .dss-cost-dialog-sub{margin-top:2px;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px;text-align:right}
 .dss-cost-dialog-rule{border-top:.5px solid var(--dsw-alias-border-l2);margin-bottom:10px}
+.dss-cost-dialog-rows{display:grid;grid-template-columns:minmax(76px,auto) minmax(0,1fr);gap:5px 16px;margin:0;color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:18px}
+.dss-cost-dialog-rows dt{min-width:0}
+.dss-cost-dialog-rows dd{min-width:0;margin:0;text-align:right;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
 .dss-cost-average{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:2px 0 8px;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px}
 .dss-cost-average span:last-child{text-align:right;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}
 .dss-cost-section{margin-top:8px}
@@ -1343,29 +1346,38 @@ window.__ModuleLoader__.load({
     function CostDetails({ t, costText, averageText, sections, period, detailed }) {
       const PeriodIcon = period === 'peak' ? IconSun : period === 'flat' ? IconCost : IconMoon;
       const periodKey = period === 'peak' ? 'cost.peak' : period === 'flat' ? 'cost.flat' : 'cost.offPeak';
+      const title = h('div', { className: 'dss-cost-dialog-title' },
+        h('span', null, t('kpi.cost')),
+        h('span', null, costText));
+      const rule = h('div', { className: 'dss-cost-dialog-rule' });
+      const average = h('div', { className: 'dss-cost-average' },
+        h('span', null, t('cost.average')),
+        h('span', null, averageText));
+      const periodRow = h('div', { className: 'dss-cost-period' },
+        h(PeriodIcon, { size: 12 }),
+        h('span', null, t(periodKey)));
       if (!detailed) {
         return h('div', { className: 'dss-cost-dialog', role: 'dialog', 'aria-label': t('kpi.cost') },
-          h('div', { className: 'dss-cost-dialog-title' },
-            h('span', null, t('kpi.cost')),
-            h('span', null, costText)));
+          title,
+          rule,
+          average,
+          h('dl', { className: 'dss-cost-dialog-rows' },
+            sections.map((section, index) => h(React.Fragment, { key: index },
+              h('dt', null, section.label),
+              h('dd', null, section.amount)))),
+          periodRow);
       }
       return h('div', { className: 'dss-cost-dialog', role: 'dialog', 'aria-label': t('kpi.cost') },
-        h('div', { className: 'dss-cost-dialog-title' },
-          h('span', null, t('kpi.cost')),
-          h('span', null, costText)),
-        h('div', { className: 'dss-cost-dialog-rule' }),
-        h('div', { className: 'dss-cost-average' },
-          h('span', null, t('cost.average')),
-          h('span', null, averageText)),
+        title,
+        rule,
+        average,
         sections.map((section, index) => h('div', { key: index, className: 'dss-cost-section' },
           h('div', { className: 'dss-cost-section-title' }, section.label),
           h('dl', { className: 'dss-cost-section-rows' },
             h('dt', null, t('cost.unitPrice')), h('dd', null, section.unitPrice),
             h('dt', null, t('cost.usage')), h('dd', null, section.usage),
             h('dt', null, t('cost.amount')), h('dd', null, section.amount)))),
-        h('div', { className: 'dss-cost-period' },
-          h(PeriodIcon, { size: 12 }),
-          h('span', null, t(periodKey))));
+        periodRow);
     }
 
     function useCostDialog(open, setOpen) {
