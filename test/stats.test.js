@@ -95,6 +95,8 @@ test('buildView aggregates tokens, cache, turns, latency, and workspace labels',
   const expectedCost = (1100 * 0.5 + 5200 * 0.05 + 550 * 2) / 1e6;
   assert.ok(Math.abs(view.totals.cost - expectedCost) < 1e-12);
   assert.ok(Math.abs(view.totals.averagePrice - (expectedCost / 6850) * 1e6) < 1e-9);
+  assert.equal(view.models.length, 1);
+  assert.ok(Math.abs(view.models[0].averagePrice - view.totals.averagePrice) < 1e-9);
 
   const recentSession = view.sessions.find((session) => session.id === 'a');
   assert.equal(recentSession.workspace, 'My Workspace');

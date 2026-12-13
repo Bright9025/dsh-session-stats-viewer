@@ -27,7 +27,7 @@ const HOUR_MS = 3600000;
 const DAY_MS = 86400000;
 const CACHE_TTL_MS = 60000;
 const SAMPLE_MS = 5000;
-const MAX_SESSIONS = 24;
+const MAX_SESSIONS = 500;
 const SNAPSHOT_VERSION = 2;
 const SNAPSHOT_DIR = 'session-stats';
 const SNAPSHOT_FILE = 'fold-v2.json';
@@ -675,10 +675,12 @@ export function buildView(fold, rangeId, pricing, workspaceByPath = new Map()) {
   const models = [...modelTotals.values()]
     .map((entry) => {
       const tokens = entry.input + entry.cacheRead + entry.cacheWrite + entry.output;
+      const cost = costOf(entry, pricing);
       return {
         model: entry.model,
         tokens,
-        cost: costOf(entry, pricing),
+        cost,
+        averagePrice: tokens > 0 ? (cost / tokens) * 1000000 : 0,
         sessionCount: entry.sessions.size,
       };
     })

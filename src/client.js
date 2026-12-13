@@ -60,6 +60,8 @@ window.__ModuleLoader__.load({
       'ranking.byCost': '按金额',
       'ranking.turns': '{turns} 轮',
       'ranking.empty': '这段时间还没有会话用量。',
+      'ranking.expand': '展开全部 {count} 个会话',
+      'ranking.collapse': '收起',
       'perf.title': '对话性能',
       'perf.avgTurn': '平均每轮耗时',
       'perf.avgTurn.sub': '共 {turns} 轮',
@@ -128,6 +130,8 @@ window.__ModuleLoader__.load({
       'ranking.byCost': 'By cost',
       'ranking.turns': '{turns} turns',
       'ranking.empty': 'No session usage in this period yet.',
+      'ranking.expand': 'Show all {count} sessions',
+      'ranking.collapse': 'Show less',
       'perf.title': 'Conversation performance',
       'perf.avgTurn': 'Average turn',
       'perf.avgTurn.sub': '{turns} turns',
@@ -196,6 +200,8 @@ window.__ModuleLoader__.load({
       'ranking.byCost': '金額順',
       'ranking.turns': '{turns} ターン',
       'ranking.empty': 'この期間にはまだセッション使用量がありません。',
+      'ranking.expand': '全 {count} セッションを表示',
+      'ranking.collapse': '折りたたむ',
       'perf.title': '会話パフォーマンス',
       'perf.avgTurn': '平均ターン時間',
       'perf.avgTurn.sub': '全 {turns} ターン',
@@ -264,6 +270,8 @@ window.__ModuleLoader__.load({
       'ranking.byCost': 'Por coste',
       'ranking.turns': '{turns} turnos',
       'ranking.empty': 'Aún no hay consumo de sesiones en este periodo.',
+      'ranking.expand': 'Mostrar las {count} sesiones',
+      'ranking.collapse': 'Mostrar menos',
       'perf.title': 'Rendimiento de conversación',
       'perf.avgTurn': 'Duración media por turno',
       'perf.avgTurn.sub': '{turns} turnos en total',
@@ -332,6 +340,8 @@ window.__ModuleLoader__.load({
       'ranking.byCost': 'Par coût',
       'ranking.turns': '{turns} tours',
       'ranking.empty': 'Aucune consommation de session sur cette période.',
+      'ranking.expand': 'Afficher les {count} sessions',
+      'ranking.collapse': 'Réduire',
       'perf.title': 'Performances de conversation',
       'perf.avgTurn': 'Durée moyenne par tour',
       'perf.avgTurn.sub': '{turns} tours au total',
@@ -400,6 +410,8 @@ window.__ModuleLoader__.load({
       'ranking.byCost': 'Nach Kosten',
       'ranking.turns': '{turns} Runden',
       'ranking.empty': 'In diesem Zeitraum gibt es noch keinen Sitzungsverbrauch.',
+      'ranking.expand': 'Alle {count} Sitzungen anzeigen',
+      'ranking.collapse': 'Weniger anzeigen',
       'perf.title': 'Gesprächsleistung',
       'perf.avgTurn': 'Durchschnittliche Rundendauer',
       'perf.avgTurn.sub': '{turns} Runden insgesamt',
@@ -468,6 +480,8 @@ window.__ModuleLoader__.load({
       'ranking.byCost': 'По стоимости',
       'ranking.turns': '{turns} ходов',
       'ranking.empty': 'За этот период расхода по сессиям еще нет.',
+      'ranking.expand': 'Показать все {count} сессий',
+      'ranking.collapse': 'Свернуть',
       'perf.title': 'Производительность диалога',
       'perf.avgTurn': 'Средняя длительность хода',
       'perf.avgTurn.sub': 'Всего {turns} ходов',
@@ -536,6 +550,8 @@ window.__ModuleLoader__.load({
       'ranking.byCost': 'Por custo',
       'ranking.turns': '{turns} turnos',
       'ranking.empty': 'Ainda não há consumo de sessões neste período.',
+      'ranking.expand': 'Mostrar todas as {count} sessões',
+      'ranking.collapse': 'Mostrar menos',
       'perf.title': 'Desempenho da conversa',
       'perf.avgTurn': 'Duração média por turno',
       'perf.avgTurn.sub': '{turns} turnos no total',
@@ -610,6 +626,7 @@ window.__ModuleLoader__.load({
 .dss-tip-total{font-size:13px;font-weight:600;margin-bottom:5px}
 .dss-tip-row{display:flex;align-items:center;gap:6px;font-size:11px;line-height:16px;white-space:nowrap}
 .dss-tip-row span:last-child{margin-left:auto;padding-left:10px;color:var(--dsw-alias-label-primary)}
+.dss-tip-cost{margin-top:4px;padding-top:6px;border-top:.5px solid var(--dsw-alias-border-l1);font-weight:500}
 .dss-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:14px}
 .dss-legend-item{display:inline-flex;align-items:center;gap:6px;font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
 .dss-swatch{width:7px;height:7px;border-radius:2px;flex:none}
@@ -639,6 +656,9 @@ window.__ModuleLoader__.load({
 .dss-rank-tokens{font-size:12.5px;line-height:18px;font-weight:600;font-variant-numeric:tabular-nums}
 .dss-rank-cost{font-size:10.5px;line-height:15px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
 .dss-rank-chevron{flex:none;color:var(--dsw-alias-state-idle-primary);display:inline-flex;margin-left:2px}
+.dss-rank-more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:2px;padding:8px 6px;border:none;border-top:.5px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11.5px;line-height:16px;cursor:pointer;border-radius:0 0 8px 8px}
+.dss-rank-more:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 4%,transparent);color:var(--dsw-alias-label-primary)}
+.dss-rank-more:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:-2px}
 .dss-perf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
 .dss-perf-label{font-size:11.5px;line-height:17px;color:var(--dsw-alias-label-secondary)}
 .dss-perf-value{font-size:20px;line-height:26px;font-weight:600;margin-top:2px;white-space:nowrap}
@@ -804,7 +824,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dss-kpi-sub' }, sub));
     }
 
-    function BarTooltip({ point, t, left, bucket }) {
+    function BarTooltip({ point, t, left, bucket, money, symbol }) {
       const rows = [
         ['input', t('legend.input'), CHART_COLORS.input],
         ['cacheRead', t('legend.cacheRead'), CHART_COLORS.cacheRead],
@@ -817,10 +837,13 @@ window.__ModuleLoader__.load({
         rows.map(([key, label, color]) => h('div', { key, className: 'dss-tip-row' },
           h('span', { className: 'dss-swatch', style: { background: color } }),
           h('span', null, label),
-          h('span', null, formatTokens(point[key])))));
+          h('span', null, formatTokens(point[key])))),
+        h('div', { className: 'dss-tip-row dss-tip-cost' },
+          h('span', null, t('kpi.cost')),
+          h('span', null, `${symbol}${money(point.cost)}`)));
     }
 
-    function DailyChart({ view, t }) {
+    function DailyChart({ view, t, money, symbol }) {
       const series = Array.isArray(view.series) ? view.series : [];
       const [hover, setHover] = React.useState(-1);
       const barsRef = React.useRef(null);
@@ -876,7 +899,7 @@ window.__ModuleLoader__.load({
                   }))),
               h('div', { className: labelClass }, showLabel ? point.label : ''));
           }),
-          active !== null ? h(BarTooltip, { point: active, t, left, bucket: view.bucket }) : null),
+          active !== null ? h(BarTooltip, { point: active, t, left, bucket: view.bucket, money, symbol }) : null),
         h('div', { className: 'dss-legend' },
           [
             ['input', t('legend.input'), CHART_COLORS.input],
@@ -968,13 +991,15 @@ window.__ModuleLoader__.load({
     }
 
     function RankingCard({ view, t, sort, setSort, openSession, money, symbol }) {
+      const [expanded, setExpanded] = React.useState(false);
       const sessions = Array.isArray(view.sessions) ? view.sessions.slice() : [];
+      React.useEffect(() => { setExpanded(false); }, [view.range]);
       sessions.sort(sort === 'time'
         ? (left, right) => right.activeMs - left.activeMs || right.tokens.total - left.tokens.total
         : sort === 'cost'
           ? (left, right) => right.cost - left.cost || right.tokens.total - left.tokens.total
           : (left, right) => right.tokens.total - left.tokens.total || right.activeMs - left.activeMs);
-      const rows = sessions.slice(0, 6);
+      const rows = expanded ? sessions : sessions.slice(0, 6);
       const shownFor = (session) => {
         if (sort === 'time') {
           return { primary: formatUptime(session.activeMs), secondary: `${formatTokens(session.tokens.total)} tokens` };
@@ -999,7 +1024,8 @@ window.__ModuleLoader__.load({
           })),
         rows.length === 0
           ? h('div', { className: 'dss-empty' }, t('ranking.empty'))
-          : h('div', { className: 'dss-rank-list' },
+          : h('div', null,
+            h('div', { className: 'dss-rank-list' },
             rows.map((session, index) => {
               const shown = shownFor(session);
               return h('button', {
@@ -1018,7 +1044,15 @@ window.__ModuleLoader__.load({
                   h('span', { className: 'dss-rank-tokens' }, shown.primary),
                   h('span', { className: 'dss-rank-cost' }, shown.secondary)),
                 h('span', { className: 'dss-rank-chevron' }, h(IconChevron, { size: 13 })));
-            })));
+            })),
+            sessions.length > 6
+              ? h('button', {
+                type: 'button',
+                className: 'dss-rank-more',
+                'aria-expanded': expanded,
+                onClick: () => setExpanded((value) => !value),
+              }, expanded ? t('ranking.collapse') : t('ranking.expand', { count: sessions.length }))
+              : null));
     }
 
     function PerformanceCard({ view, t }) {
@@ -1045,16 +1079,24 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dss-perf-note' }, t('perf.note')));
     }
 
-    function ModelsCard({ view, t, money, symbol }) {
+    function ModelsCard({ view, t, money, symbol, rate, currency }) {
       const models = Array.isArray(view.models) ? view.models : [];
       const max = Math.max(1, ...models.map((model) => model.cost));
-      const rows = models.map((model) => h('div', { key: model.model, className: 'dss-model' },
-        h('div', { className: 'dss-model-head' },
-          h('span', { className: 'dss-model-name' }, model.model),
-          h('span', { className: 'dss-model-cost' }, `${symbol}${money(model.cost)}`)),
-        h('div', { className: 'dss-model-bar' },
-          h('div', { className: 'dss-model-fill', style: { width: `${Math.max((model.cost / max) * 100, model.cost > 0 ? 2 : 0)}%` } })),
-        h('div', { className: 'dss-model-sub' }, t('models.sub', { sessions: model.sessionCount, tokens: formatTokens(model.tokens) }))));
+      const rows = models.map((model) => {
+        const perMillionCny = Number.isFinite(model.averagePrice)
+          ? model.averagePrice
+          : model.tokens > 0 ? (model.cost / model.tokens) * 1000000 : 0;
+        const perMillion = currency === 'usd' ? perMillionCny / rate : perMillionCny;
+        const average = averagePriceUnit(perMillion);
+        return h('div', { key: model.model, className: 'dss-model' },
+          h('div', { className: 'dss-model-head' },
+            h('span', { className: 'dss-model-name' }, model.model),
+            h('span', { className: 'dss-model-cost' }, `${symbol}${money(model.cost)}`)),
+          h('div', { className: 'dss-model-bar' },
+            h('div', { className: 'dss-model-fill', style: { width: `${Math.max((model.cost / max) * 100, model.cost > 0 ? 2 : 0)}%` } })),
+          h('div', { className: 'dss-model-sub' },
+            `${t('models.sub', { sessions: model.sessionCount, tokens: formatTokens(model.tokens) })} · ${t('kpi.cost.avg', { value: `${symbol}${average.value}`, unit: average.unit })}`));
+      });
       return h('div', { className: 'dss-card' },
         h('h2', { className: 'dss-card-title' }, t('models.title')),
         models.length === 0
@@ -1149,7 +1191,7 @@ window.__ModuleLoader__.load({
                 h('div', { className: 'dss-card-side' },
                   h('strong', null, `${formatTokens(totals.total)} tokens`),
                   `${symbol}${money(totals.cost)}`)),
-              h(DailyChart, { view, t })),
+              h(DailyChart, { view, t, money, symbol })),
             h('div', { className: 'dss-card' },
               h('h2', { className: 'dss-card-title' }, t('donut.title')),
               h(Donut, { view, t, money, symbol }))),
@@ -1157,7 +1199,7 @@ window.__ModuleLoader__.load({
             h(RankingCard, { view, t, sort, setSort, openSession, money, symbol }),
             h('div', { className: 'dss-stack' },
               h(PerformanceCard, { view, t }),
-              h(ModelsCard, { view, t, money, symbol }))),
+              h(ModelsCard, { view, t, money, symbol, rate, currency }))),
           h('div', { className: 'dss-footer' }, t('footer.note')));
       }
 
