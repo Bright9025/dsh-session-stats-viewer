@@ -891,6 +891,7 @@ window.__ModuleLoader__.load({
 .dss-settings-section-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:7px;padding:6px;border:none;border-radius:6px;background:transparent;color:inherit;font:inherit;cursor:pointer}
 .dss-settings-section-toggle:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .dss-settings-section-toggle .dss-settings-subtitle{margin:0}
+.dss-settings-section-label-btn .dss-settings-subtitle{margin:0}
 .dss-settings-section-head{display:flex;align-items:center;gap:2px;margin-top:7px}
 .dss-settings-section-head .dss-settings-section-toggle{flex:1;width:auto;margin-top:0}
 .dss-settings-row-group{display:flex;flex-direction:column}
