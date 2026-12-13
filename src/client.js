@@ -716,7 +716,8 @@ window.__ModuleLoader__.load({
 .dss-head-main{min-width:0}
 .dss-title{margin:0;font-size:20px;line-height:28px;font-weight:600;letter-spacing:.01em}
 .dss-sub{margin:3px 0 0;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dss-balance{display:inline-flex;align-items:center;gap:5px;max-width:100%;margin-top:7px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px}
+.dss-balance{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px}
+.dss-controls .dss-balance{margin-top:0;flex:none}
 .dss-balance-value{color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}
 .dss-controls{display:flex;align-items:center;gap:6px;flex:none;padding-top:2px}
 .dss-sep{width:1px;height:18px;background:var(--dsw-alias-border-l1);margin:0 6px}
@@ -732,23 +733,24 @@ window.__ModuleLoader__.load({
 .dss-composer-pill-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .dss-composer-pill-sep{color:var(--dsw-alias-separator-primary);margin:0 6px}
 .dss-cost-anchor{position:relative;display:inline-flex;min-width:0;max-width:100%}
-.dss-cost-dialog{position:absolute;right:0;bottom:calc(100% + 8px);z-index:30;width:236px;box-sizing:border-box;padding:10px 12px;border-radius:10px;background:var(--dsw-alias-bg-overlay);border:.5px solid var(--dsw-alias-border-l1);box-shadow:0 10px 28px rgba(0,0,0,.18);color:var(--dsw-alias-label-primary);font-size:11.5px;line-height:17px;text-align:left}
-.dss-cost-dialog-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12px;font-weight:600;line-height:18px}
+.dss-cost-dialog{position:absolute;right:0;bottom:calc(100% + 8px);z-index:30;width:min(300px,calc(100vw - 24px));box-sizing:border-box;padding:16px;border:0;border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);text-align:left}
+.dss-cost-dialog-title{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:8px;color:var(--dsw-alias-label-primary);font-weight:500}
 .dss-cost-dialog-title span:last-child{margin-left:auto;font-variant-numeric:tabular-nums}
-.dss-cost-dialog-sub{margin-top:2px;color:var(--dsw-alias-label-secondary);font-size:10.5px;line-height:15px;text-align:right}
-.dss-cost-dialog-rule{height:.5px;background:var(--dsw-alias-border-l1);margin:8px 0 6px}
-.dss-cost-dialog-rows{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:0}
-.dss-cost-dialog-rows dt{color:var(--dsw-alias-label-secondary)}
-.dss-cost-dialog-rows dd{margin:0;text-align:right;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}
-.dss-action-cost-anchor{position:relative;display:inline-flex;align-items:center}
-.dss-action-cost{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 7px;border:none;border-radius:999px;background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 2px);line-height:20px;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
+.dss-cost-dialog-sub{margin-top:2px;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px;text-align:right}
+.dss-cost-dialog-rule{border-top:.5px solid var(--dsw-alias-border-l2);margin-bottom:10px}
+.dss-cost-dialog-rows{display:grid;grid-template-columns:minmax(76px,auto) minmax(0,1fr);gap:6px 16px;margin:0;color:var(--dsw-alias-label-tertiary)}
+.dss-cost-dialog-rows dt{min-width:0;color:var(--dsw-alias-label-tertiary)}
+.dss-cost-dialog-rows dd{min-width:0;margin:0;text-align:right;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
+.dss-action-cost-anchor{position:relative;display:inline-flex;align-items:center;order:1}
+.dss-action-cost{display:inline-flex;align-items:center;gap:6px;padding:1px 8px;border:none;border-radius:var(--dsw-radius-sm);background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px));font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
+.dss-action-cost svg{width:14px;height:14px;flex:none}
 .dss-action-cost:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}
 .dss-action-cost:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
 .dss-icon-btn{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer}
 .dss-icon-btn:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent);color:var(--dsw-alias-label-primary)}
 .dss-icon-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
 .dss-settings-wrap{position:relative;display:inline-flex}
-.dss-settings-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:25;width:236px;box-sizing:border-box;padding:8px;border-radius:12px;background:var(--dsw-alias-bg-overlay);border:.5px solid var(--dsw-alias-border-l1);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.dss-settings-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:25;box-sizing:border-box;width:236px;padding:8px;border:0;border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent)}
 .dss-settings-title{padding:4px 6px 6px;font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary);font-weight:600}
 .dss-settings-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:7px 6px;border:none;border-radius:7px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .dss-settings-row:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent)}
@@ -1583,12 +1585,17 @@ window.__ModuleLoader__.load({
           toggleRow(t('settings.rememberRange'), t('settings.rememberRange.hint'), prefs.rememberRange, 'rememberRange')) : null);
     }
 
-    function BalanceChip({ t }) {
+    function BalanceChip({ t, currency, rate }) {
       const [balance, setBalance] = React.useState(null);
       React.useEffect(() => {
         let alive = true;
         const load = () => {
-          fetch('api/session-stats.balance', { cache: 'no-store' })
+          fetch('api/session-stats.balance', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: '{}',
+            cache: 'no-store',
+          })
             .then((response) => (response.ok ? response.json() : null))
             .then((value) => {
               if (alive) setBalance(value);
@@ -1606,12 +1613,18 @@ window.__ModuleLoader__.load({
       }, []);
       const ok = balance !== null && typeof balance === 'object' && balance.ok === true;
       const balances = ok && Array.isArray(balance.balances) ? balance.balances : [];
-      const text = balances.length === 0
+      const want = currency === 'usd' ? 'USD' : 'CNY';
+      let entry = balances.find((candidate) => candidate.currency === want);
+      if (entry === undefined) {
+        const cny = balances.find((candidate) => candidate.currency === 'CNY');
+        const usd = balances.find((candidate) => candidate.currency === 'USD');
+        if (currency === 'usd' && cny !== undefined) entry = { currency: 'USD', total: cny.total / rate };
+        else if (currency === 'cny' && usd !== undefined) entry = { currency: 'CNY', total: usd.total * rate };
+        else entry = balances[0];
+      }
+      const text = entry === undefined
         ? '—'
-        : balances.map((entry) => {
-          const total = typeof entry.total === 'number' && Number.isFinite(entry.total) ? entry.total.toFixed(2) : '0.00';
-          return entry.currency === 'CNY' ? `¥${total}` : `${entry.currency} ${total}`;
-        }).join(' · ');
+        : `${entry.currency === 'CNY' ? '¥' : entry.currency === 'USD' ? '$' : `${entry.currency} `}${typeof entry.total === 'number' && Number.isFinite(entry.total) ? entry.total.toFixed(2) : '0.00'}`;
       const title = ok
         ? t('balance.title')
         : balance !== null && balance.code === 'no_key' ? t('balance.noKey') : t('balance.error');
@@ -1730,9 +1743,9 @@ window.__ModuleLoader__.load({
               ? `${t('state.error')}：${error}`
               : refreshing
                 ? `${t('page.hint')} · ${t('state.refreshing')}`
-                : t('page.hint')),
-            h(BalanceChip, { t })),
+                : t('page.hint'))),
           h('div', { className: 'dss-controls' },
+            h(BalanceChip, { t, currency, rate }),
             h(Segmented, { ariaLabel: t('page.title'), options: rangeOptions, value: range, onChange: setRange }),
             h('span', { className: 'dss-sep', 'aria-hidden': 'true' }),
             h(Segmented, { ariaLabel: t('kpi.cost'), options: currencyOptions, value: currency, onChange: setCurrency }),

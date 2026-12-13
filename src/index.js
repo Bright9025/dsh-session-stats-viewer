@@ -82,15 +82,19 @@ export function apply(ctx, config) {
       }),
     'session-stats: read route',
   );
-  ctx.effect(
-    () =>
-      ctx.connection.fetch.register({
+  ctx.effect(() => {
+    try {
+      return ctx.connection.fetch.register({
         path: 'api/session-stats.balance',
-        methods: ['GET'],
+        methods: ['POST'],
+        requestBody: 'buffered',
         fetch: () => handleBalance(ctx),
-      }),
-    'session-stats: balance route',
-  );
+      });
+    } catch (error) {
+      ctx.logger?.warn?.(`session-stats: balance route failed: ${String(error?.message ?? error)}`);
+      return () => {};
+    }
+  }, 'session-stats: balance route');
 }
 
 /**
