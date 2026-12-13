@@ -587,6 +587,11 @@ window.__ModuleLoader__.load({
 .dss-tab:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent);color:var(--dsw-alias-label-primary)}
 .dss-tab[aria-pressed="true"]{background:color-mix(in srgb,var(--dsw-alias-label-primary) 8%,transparent);color:var(--dsw-alias-label-primary);font-weight:500}
 .dss-tab:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.dss-composer-pill{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;max-width:100%;padding:1px 8px;border:none;border-radius:var(--dsw-radius-sm);background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px));font-variant-numeric:tabular-nums;white-space:nowrap}
+.dss-composer-pill svg{width:14px;height:14px;flex:none}
+.dss-composer-pill-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dss-composer-pill-sep{color:var(--dsw-alias-separator-primary);margin:0 6px}
+.dss-turn-cost{display:flex;align-items:center;justify-content:flex-end;gap:5px;padding:1px 2px 0;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px;font-variant-numeric:tabular-nums}
 .dss-body{width:100%;max-width:1040px;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:1px 0 44px}
 .dss-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .dss-row{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:14px;align-items:stretch}
@@ -656,6 +661,7 @@ window.__ModuleLoader__.load({
 .dss-rank-tokens{font-size:12.5px;line-height:18px;font-weight:600;font-variant-numeric:tabular-nums}
 .dss-rank-cost{font-size:10.5px;line-height:15px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
 .dss-rank-chevron{flex:none;color:var(--dsw-alias-state-idle-primary);display:inline-flex;margin-left:2px}
+.dss-rank-avg{font-size:10px;line-height:14px;color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums}
 .dss-rank-more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:2px;padding:8px 6px;border:none;border-top:.5px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11.5px;line-height:16px;cursor:pointer;border-radius:0 0 8px 8px}
 .dss-rank-more:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 4%,transparent);color:var(--dsw-alias-label-primary)}
 .dss-rank-more:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:-2px}
@@ -824,6 +830,129 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dss-kpi-sub' }, sub));
     }
 
+    let pricingRequest = null;
+    const FALLBACK_PRICING = {
+      prices: { input: 0.5, cacheRead: 0.05, cacheWrite: 0.5, output: 2 },
+      rate: 7.2,
+    };
+
+    function loadPricing() {
+      if (pricingRequest !== null) return pricingRequest;
+      pricingRequest = fetch(ROUTE, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-dsh-session-stats': REQUEST_MARKER },
+        body: JSON.stringify({ action: 'pricing' }),
+      })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((value) => {
+          if (value === null || value.ok !== true || value.prices === null || value.prices === undefined) {
+            pricingRequest = null;
+            return null;
+          }
+          return {
+            prices: value.prices,
+            rate: typeof value.rate === 'number' && Number.isFinite(value.rate) && value.rate > 0 ? value.rate : 7.2,
+          };
+        })
+        .catch(() => {
+          pricingRequest = null;
+          return null;
+        });
+      return pricingRequest;
+    }
+
+    function usePricing() {
+      const [pricing, setPricing] = React.useState(null);
+      React.useEffect(() => {
+        let active = true;
+        loadPricing().then((value) => {
+          if (active) setPricing(value === null ? FALLBACK_PRICING : value);
+        });
+        return () => { active = false; };
+      }, []);
+      return pricing;
+    }
+
+    function useLocaleCurrency(localeService) {
+      const [, setTick] = React.useState(0);
+      React.useEffect(() => {
+        if (localeService === null || typeof localeService !== 'object' || typeof localeService.subscribe !== 'function') return undefined;
+        return localeService.subscribe(() => setTick((value) => value + 1));
+      }, [localeService]);
+      let active = 'zh';
+      if (localeService !== null && typeof localeService === 'object' && typeof localeService.getSnapshot === 'function') {
+        try {
+          const snapshot = localeService.getSnapshot();
+          if (snapshot !== null && typeof snapshot === 'object' && typeof snapshot.active === 'string') active = snapshot.active;
+        } catch {
+          active = 'zh';
+        }
+      }
+      return typeof active === 'string' && active.toLowerCase().startsWith('zh') ? 'cny' : 'usd';
+    }
+
+    function countOf(value) {
+      return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+    }
+
+    function usageTotal(usage) {
+      const direct = countOf(usage.totalTokens);
+      if (direct > 0) return direct;
+      return countOf(usage.uncachedInputTokens) + countOf(usage.cacheReadTokens)
+        + countOf(usage.cacheWriteTokens) + countOf(usage.outputTokens);
+    }
+
+    function priceUsage(usage, prices) {
+      const input = countOf(usage.uncachedInputTokens) + countOf(usage.input);
+      const cacheRead = countOf(usage.cacheReadTokens) + countOf(usage.cacheRead);
+      const cacheWrite = countOf(usage.cacheWriteTokens) + countOf(usage.cacheWrite);
+      const output = countOf(usage.outputTokens) + countOf(usage.output);
+      return (input * prices.input + cacheRead * prices.cacheRead + cacheWrite * prices.cacheWrite + output * prices.output) / 1000000;
+    }
+
+    function ComposerCostPill({ useProjection, t, localeService }) {
+      const usage = useProjection('tokenUsage');
+      const pricing = usePricing();
+      const currency = useLocaleCurrency(localeService);
+      if (usage === undefined || usage === null || pricing === null) return null;
+      const total = usageTotal(usage);
+      if (total <= 0) return null;
+      const costCny = priceUsage(usage, pricing.prices);
+      const cost = currency === 'usd' ? costCny / pricing.rate : costCny;
+      const perMillionCny = (costCny / total) * 1000000;
+      const average = averagePriceUnit(currency === 'usd' ? perMillionCny / pricing.rate : perMillionCny);
+      const symbol = currency === 'usd' ? '$' : '¥';
+      return h('span', { className: 'dss-composer-pill', 'data-composer-stat': 'session-cost', title: t('kpi.cost.avg', { value: `${symbol}${average.value}`, unit: average.unit }) },
+        h(IconCost, { size: 14 }),
+        h('span', { className: 'dss-composer-pill-label' }, `${symbol}${cost.toFixed(2)}`),
+        h('span', { className: 'dss-composer-pill-sep', 'aria-hidden': 'true' }, '·'),
+        h('span', { className: 'dss-composer-pill-label' }, `${symbol}${average.value} / ${average.unit}`));
+    }
+
+    function TurnCostLine({ turn, useChat, t, localeService }) {
+      const pricing = usePricing();
+      const currency = useLocaleCurrency(localeService);
+      const usage = useChat((snapshot) => {
+        const turnNumber = turn !== null && typeof turn === 'object' ? turn.turn : turn;
+        if (!Number.isFinite(turnNumber)) return undefined;
+        const keys = snapshot.locations.getTurn(turnNumber);
+        for (let index = keys.length - 1; index >= 0; index -= 1) {
+          const node = snapshot.nodes.get(keys[index]);
+          if (node !== undefined && node.kind === 'turn-tail' && node.data?.turn === turnNumber) return node.data.tokenUsage;
+        }
+        return undefined;
+      });
+      if (usage === undefined || usage === null || pricing === null) return null;
+      const total = usageTotal(usage);
+      if (total <= 0) return null;
+      const costCny = priceUsage(usage, pricing.prices);
+      const cost = currency === 'usd' ? costCny / pricing.rate : costCny;
+      const symbol = currency === 'usd' ? '$' : '¥';
+      return h('div', { className: 'dss-turn-cost' },
+        h(IconCost, { size: 12 }),
+        h('span', null, `${t('kpi.cost')} ${symbol}${cost.toFixed(2)}`));
+    }
+
     function BarTooltip({ point, t, left, bucket, money, symbol }) {
       const rows = [
         ['input', t('legend.input'), CHART_COLORS.input],
@@ -990,7 +1119,7 @@ window.__ModuleLoader__.load({
             h('div', { className: 'dss-metric-sub' }, t('runtime.uptime.sub', { pid: runtime.pid, node: runtime.node })))));
     }
 
-    function RankingCard({ view, t, sort, setSort, openSession, money, symbol }) {
+    function RankingCard({ view, t, sort, setSort, openSession, money, symbol, rate, currency }) {
       const [expanded, setExpanded] = React.useState(false);
       const sessions = Array.isArray(view.sessions) ? view.sessions.slice() : [];
       React.useEffect(() => { setExpanded(false); }, [view.range]);
@@ -1008,6 +1137,15 @@ window.__ModuleLoader__.load({
           return { primary: `${symbol}${money(session.cost)}`, secondary: `${formatTokens(session.tokens.total)} tokens` };
         }
         return { primary: `${formatTokens(session.tokens.total)} tokens`, secondary: `${symbol}${money(session.cost)}` };
+      };
+      const avgFor = (session) => {
+        if (!(session.tokens.total > 0)) return null;
+        const perMillionCny = Number.isFinite(session.averagePrice)
+          ? session.averagePrice
+          : (session.cost / session.tokens.total) * 1000000;
+        const perMillion = currency === 'usd' ? perMillionCny / rate : perMillionCny;
+        const average = averagePriceUnit(perMillion);
+        return t('kpi.cost.avg', { value: `${symbol}${average.value}`, unit: average.unit });
       };
       return h('div', { className: 'dss-card' },
         h('div', { className: 'dss-card-head' },
@@ -1028,6 +1166,7 @@ window.__ModuleLoader__.load({
             h('div', { className: 'dss-rank-list' },
             rows.map((session, index) => {
               const shown = shownFor(session);
+              const average = avgFor(session);
               return h('button', {
                 key: session.id,
                 type: 'button',
@@ -1042,7 +1181,8 @@ window.__ModuleLoader__.load({
                     [session.workspace, t('ranking.turns', { turns: session.turns })].filter(Boolean).join(' · '))),
                 h('span', { className: 'dss-rank-nums' },
                   h('span', { className: 'dss-rank-tokens' }, shown.primary),
-                  h('span', { className: 'dss-rank-cost' }, shown.secondary)),
+                  h('span', { className: 'dss-rank-cost' }, shown.secondary),
+                  average !== null ? h('span', { className: 'dss-rank-avg' }, average) : null),
                 h('span', { className: 'dss-rank-chevron' }, h(IconChevron, { size: 13 })));
             })),
             sessions.length > 6
@@ -1196,7 +1336,7 @@ window.__ModuleLoader__.load({
               h('h2', { className: 'dss-card-title' }, t('donut.title')),
               h(Donut, { view, t, money, symbol }))),
           h('div', { className: 'dss-row' },
-            h(RankingCard, { view, t, sort, setSort, openSession, money, symbol }),
+            h(RankingCard, { view, t, sort, setSort, openSession, money, symbol, rate, currency }),
             h('div', { className: 'dss-stack' },
               h(PerformanceCard, { view, t }),
               h(ModelsCard, { view, t, money, symbol, rate, currency }))),
@@ -1416,6 +1556,22 @@ window.__ModuleLoader__.load({
           locale: NS,
           inject: () => ({ openSession, localeService: ctx.locale }),
         }, SafePage));
+
+        ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
+          name: 'conversation.composer.dock',
+          id: 'session-stats-cost',
+          order: 2,
+          locale: NS,
+          inject: () => ({ localeService: ctx.locale }),
+        }, ComposerCostPill));
+
+        ctx.slots.inject('conversation.chat.turnTail', () => ctx.slots.register({
+          name: 'conversation.chat.turnTail',
+          id: 'session-stats-turn-cost',
+          order: 50,
+          locale: NS,
+          inject: () => ({ localeService: ctx.locale }),
+        }, TurnCostLine));
       },
     };
   },

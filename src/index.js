@@ -627,6 +627,7 @@ export function buildView(fold, rangeId, pricing, workspaceByPath = new Map()) {
     }
     const total = tokens.input + tokens.cacheRead + tokens.cacheWrite + tokens.output;
     if (total > 0 || session.createdAt >= startTs) {
+      const cost = costOf(tokens, pricing);
       sessions.push({
         id: session.id,
         title: session.title,
@@ -636,7 +637,8 @@ export function buildView(fold, rangeId, pricing, workspaceByPath = new Map()) {
         activeMs,
         turns,
         tokens: { ...tokens, total },
-        cost: costOf(tokens, pricing),
+        cost,
+        averagePrice: total > 0 ? (cost / total) * 1000000 : 0,
       });
     }
     if (total > 0) {
@@ -759,6 +761,12 @@ async function handleRequest(ctx, store, runtime, pricing, request) {
     body = null;
   }
   const range = typeof body?.range === 'string' && Object.prototype.hasOwnProperty.call(RANGES, body.range) ? body.range : '7d';
+  if (body?.action === 'pricing') {
+    return new Response(JSON.stringify({ ok: true, prices: pricing, rate: pricing.cnyPerUsd }), {
+      status: 200,
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    });
+  }
   try {
     const result = await store.read({ force: body?.refresh === true });
     const view = buildView(result.fold, range, pricing, workspaceTitleMap(ctx));

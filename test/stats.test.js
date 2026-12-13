@@ -101,6 +101,7 @@ test('buildView aggregates tokens, cache, turns, latency, and workspace labels',
   const recentSession = view.sessions.find((session) => session.id === 'a');
   assert.equal(recentSession.workspace, 'My Workspace');
   assert.equal(view.sessions[0].id, 'a');
+  assert.ok(Math.abs(recentSession.averagePrice - (recentSession.cost / recentSession.tokens.total) * 1e6) < 1e-9);
 });
 
 test('ranges only include sessions inside their window', () => {
