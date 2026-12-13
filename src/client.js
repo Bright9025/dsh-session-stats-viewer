@@ -720,10 +720,10 @@ window.__ModuleLoader__.load({
 .dss-cost-dialog-rows{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:0}
 .dss-cost-dialog-rows dt{color:var(--dsw-alias-label-secondary)}
 .dss-cost-dialog-rows dd{margin:0;text-align:right;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}
-.dss-turn-anchor{position:relative;display:flex;justify-content:flex-end;width:100%}
-.dss-turn-cost{display:flex;align-items:center;justify-content:flex-end;gap:5px;padding:1px 2px 0;border:none;background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:11px;line-height:16px;font-variant-numeric:tabular-nums;cursor:pointer}
-.dss-turn-cost:hover{color:var(--dsw-alias-label-secondary)}
-.dss-turn-cost:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px;border-radius:5px}
+.dss-action-cost-anchor{position:relative;display:inline-flex;align-items:center}
+.dss-action-cost{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 7px;border:none;border-radius:999px;background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 2px);line-height:20px;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
+.dss-action-cost:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}
+.dss-action-cost:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
 .dss-icon-btn{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer}
 .dss-icon-btn:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent);color:var(--dsw-alias-label-primary)}
 .dss-icon-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
@@ -1152,19 +1152,17 @@ window.__ModuleLoader__.load({
         open ? h(CostDetails, { t, costText: `${symbol}${cost.toFixed(2)}`, averageText, rows: usageRows(usage, t) }) : null);
     }
 
-    function TurnCostLine({ turn, useChat, t, localeService }) {
+    function AssistantCostAction({ messageId, useChat, t, localeService }) {
       const prefs = usePreferences();
       const [open, setOpen] = React.useState(false);
       const rootRef = useCostDialog(open, setOpen);
       const pricing = usePricing();
       const currency = useLocaleCurrency(localeService);
       const usage = useChat((snapshot) => {
-        const turnNumber = turn !== null && typeof turn === 'object' ? turn.turn : turn;
-        if (!Number.isFinite(turnNumber)) return undefined;
-        const keys = snapshot.locations.getTurn(turnNumber);
-        for (let index = keys.length - 1; index >= 0; index -= 1) {
-          const node = snapshot.nodes.get(keys[index]);
-          if (node !== undefined && node.kind === 'turn-tail' && node.data?.turn === turnNumber) return node.data.tokenUsage;
+        for (const node of snapshot.nodes.values()) {
+          if (node !== undefined && node.kind === 'turn-tail' && node.data?.closing?.finalNode?.messageId === messageId) {
+            return node.data.tokenUsage;
+          }
         }
         return undefined;
       });
@@ -1177,12 +1175,13 @@ window.__ModuleLoader__.load({
       const symbol = currency === 'usd' ? '$' : '¥';
       const average = averagePriceUnit(currency === 'usd' ? (costCny / total) * 1000000 / pricing.rate : (costCny / total) * 1000000);
       const averageText = t('kpi.cost.avg', { value: `${symbol}${average.value}`, unit: average.unit });
-      return h('span', { className: 'dss-turn-anchor', ref: rootRef },
+      return h('span', { className: 'dss-action-cost-anchor', ref: rootRef },
         h('button', {
           type: 'button',
-          className: 'dss-turn-cost',
+          className: 'dss-action-cost',
           'aria-haspopup': 'dialog',
           'aria-expanded': open,
+          title: averageText,
           onClick: () => setOpen((value) => !value),
         },
           h(IconCost, { size: 12 }),
@@ -1894,13 +1893,13 @@ window.__ModuleLoader__.load({
           inject: () => ({ localeService: ctx.locale }),
         }, ComposerCostPill));
 
-        ctx.slots.inject('conversation.chat.turnTail', () => ctx.slots.register({
-          name: 'conversation.chat.turnTail',
+        ctx.slots.inject('conversation.chat.assistant-actions', () => ctx.slots.register({
+          name: 'conversation.chat.assistant-actions',
           id: 'session-stats-turn-cost',
-          order: 50,
+          order: 10,
           locale: NS,
           inject: () => ({ localeService: ctx.locale }),
-        }, TurnCostLine));
+        }, AssistantCostAction));
       },
     };
   },
