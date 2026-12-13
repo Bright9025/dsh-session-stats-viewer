@@ -888,6 +888,12 @@ window.__ModuleLoader__.load({
 .dss-settings-rate-field input:focus{border-color:var(--dsw-alias-brand-primary)}
 .dss-settings-rate-unit{font-size:10px;line-height:14px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
 .dss-settings-subtitle{margin:9px 6px 2px;font-size:11px;line-height:16px;font-weight:500;color:var(--dsw-alias-label-primary)}
+.dss-settings-section-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:7px;padding:6px;border:none;border-radius:6px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.dss-settings-section-toggle:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dss-settings-section-toggle .dss-settings-subtitle{margin:0}
+.dss-settings-chevron{display:inline-flex;align-items:center;color:var(--dsw-alias-label-tertiary)}
+.dss-settings-chevron svg{width:12px;height:12px}
+.dss-settings-section-body{padding-top:2px}
 .dss-settings-price-grid{display:flex;flex-direction:column;gap:3px;padding:2px 6px 6px}
 .dss-settings-price-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .dss-settings-price-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;line-height:16px;color:var(--dsw-alias-label-secondary)}
@@ -1126,6 +1132,12 @@ window.__ModuleLoader__.load({
       return strokeSvg([
         h('circle', { key: 'a', cx: 8, cy: 8, r: 2.6 }),
         h('path', { key: 'b', d: 'M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1' }),
+      ], size);
+    }
+
+    function IconChevron({ size = 12, open = false }) {
+      return strokeSvg([
+        h('path', { key: 'a', d: open ? 'M3 5.5l5 5 5-5' : 'M5.5 3l5 5-5 5' }),
       ], size);
     }
 
@@ -1804,6 +1816,7 @@ window.__ModuleLoader__.load({
       const [open, setOpen] = React.useState(false);
       const [rateDraft, setRateDraft] = React.useState(String(prefs.fixedRate));
       const [priceDraft, setPriceDraft] = React.useState(() => ({ ...prefs.otherPricing }));
+      const [pricesOpen, setPricesOpen] = React.useState(false);
       const rootRef = React.useRef(null);
       React.useEffect(() => {
         setRateDraft(String(prefs.fixedRate));
@@ -1881,26 +1894,35 @@ window.__ModuleLoader__.load({
               }),
               h('span', { className: 'dss-settings-rate-unit' }, 'CNY / USD'))) : null,
           toggleRow(t('settings.costDetail'), t('settings.costDetail.hint'), prefs.detailedCost, 'detailedCost'),
-          h('div', { className: 'dss-settings-subtitle' }, t('settings.otherPricing')),
-          h('div', { className: 'dss-settings-hint', style: { padding: '0 6px 4px' } }, t('settings.otherPricing.hint')),
-          h('div', { className: 'dss-settings-price-grid' },
-            [['input', t('legend.input')], ['cacheRead', t('legend.cacheRead')], ['cacheWrite', t('legend.cacheWrite')], ['output', t('legend.output')]].map(([key, label]) => h('label', { key, className: 'dss-settings-price-row' },
-              h('span', { className: 'dss-settings-price-label' }, label),
-              h('span', { className: 'dss-settings-rate-field' },
-                h('input', {
-                  type: 'number',
-                  min: '0',
-                  step: '0.01',
-                  value: priceDraft[key] ?? '',
-                  onChange: (event) => setPriceDraft((previous) => ({ ...previous, [key]: event.target.value })),
-                  onBlur: () => commitPrice(key),
-                  onKeyDown: (event) => {
-                    if (event.key === 'Enter') {
-                      event.preventDefault();
-                      commitPrice(key);
-                    }
-                  },
-                }))))),
+          h('button', {
+            type: 'button',
+            className: 'dss-settings-section-toggle',
+            'aria-expanded': pricesOpen,
+            onClick: () => setPricesOpen((value) => !value),
+          },
+            h('span', { className: 'dss-settings-subtitle' }, t('settings.otherPricing')),
+            h('span', { className: 'dss-settings-chevron', 'data-open': pricesOpen },
+              h(IconChevron, { size: 12, open: pricesOpen }))),
+          pricesOpen ? h('div', { className: 'dss-settings-section-body' },
+            h('div', { className: 'dss-settings-hint', style: { padding: '0 6px 4px' } }, t('settings.otherPricing.hint')),
+            h('div', { className: 'dss-settings-price-grid' },
+              [['input', t('legend.input')], ['cacheRead', t('legend.cacheRead')], ['cacheWrite', t('legend.cacheWrite')], ['output', t('legend.output')]].map(([key, label]) => h('label', { key, className: 'dss-settings-price-row' },
+                h('span', { className: 'dss-settings-price-label' }, label),
+                h('span', { className: 'dss-settings-rate-field' },
+                  h('input', {
+                    type: 'number',
+                    min: '0',
+                    step: '0.01',
+                    value: priceDraft[key] ?? '',
+                    onChange: (event) => setPriceDraft((previous) => ({ ...previous, [key]: event.target.value })),
+                    onBlur: () => commitPrice(key),
+                    onKeyDown: (event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault();
+                        commitPrice(key);
+                      }
+                    },
+                  })))))) : null,
           toggleRow(t('settings.composer'), null, prefs.showComposerCost, 'showComposerCost'),
           toggleRow(t('settings.turn'), null, prefs.showTurnCost, 'showTurnCost'),
           toggleRow(t('settings.rememberRange'), t('settings.rememberRange.hint'), prefs.rememberRange, 'rememberRange')) : null);
