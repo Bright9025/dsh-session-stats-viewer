@@ -85,6 +85,13 @@ window.__ModuleLoader__.load({
       'kpi.tokens.sub': '输入 {input} · 输出 {output}',
       'kpi.cost': '预估成本',
       'kpi.cost.avg': '均价 {value} / {unit} tokens',
+      'cost.average': '均价',
+      'cost.unitPrice': '单价',
+      'cost.usage': '用量',
+      'cost.amount': '金额',
+      'cost.perMillion': '{price} / 百万 tokens',
+      'cost.peak': '高峰时段',
+      'cost.offPeak': '空闲时段',
       'kpi.sessions': '会话数',
       'kpi.sessions.sub': '平均每会话 {value} tokens',
       'kpi.cache': '缓存命中率',
@@ -165,6 +172,13 @@ window.__ModuleLoader__.load({
       'kpi.tokens.sub': 'Input {input} · Output {output}',
       'kpi.cost': 'Estimated cost',
       'kpi.cost.avg': 'Avg {value} / {unit} tokens',
+      'cost.average': 'Average',
+      'cost.unitPrice': 'Unit price',
+      'cost.usage': 'Usage',
+      'cost.amount': 'Amount',
+      'cost.perMillion': '{price} / 1M tokens',
+      'cost.peak': 'Peak hours',
+      'cost.offPeak': 'Off-peak hours',
       'kpi.sessions': 'Sessions',
       'kpi.sessions.sub': 'About {value} tokens each',
       'kpi.cache': 'Cache hit rate',
@@ -245,6 +259,13 @@ window.__ModuleLoader__.load({
       'kpi.tokens.sub': '入力 {input} · 出力 {output}',
       'kpi.cost': '推定コスト',
       'kpi.cost.avg': '平均 {value} / {unit} tokens',
+      'cost.average': '平均',
+      'cost.unitPrice': '単価',
+      'cost.usage': '使用量',
+      'cost.amount': '金額',
+      'cost.perMillion': '{price} / 100万 tokens',
+      'cost.peak': 'ピーク時間',
+      'cost.offPeak': 'オフピーク時間',
       'kpi.sessions': 'セッション数',
       'kpi.sessions.sub': '1 セッションあたり平均 {value} tokens',
       'kpi.cache': 'キャッシュヒット率',
@@ -325,6 +346,13 @@ window.__ModuleLoader__.load({
       'kpi.tokens.sub': 'Entrada {input} · Salida {output}',
       'kpi.cost': 'Coste estimado',
       'kpi.cost.avg': 'Precio medio {value} / {unit} tokens',
+      'cost.average': 'Precio medio',
+      'cost.unitPrice': 'Precio unitario',
+      'cost.usage': 'Uso',
+      'cost.amount': 'Importe',
+      'cost.perMillion': '{price} / 1M tokens',
+      'cost.peak': 'Horas punta',
+      'cost.offPeak': 'Horas valle',
       'kpi.sessions': 'Sesiones',
       'kpi.sessions.sub': 'Media de {value} tokens por sesión',
       'kpi.cache': 'Tasa de acierto de caché',
@@ -405,6 +433,13 @@ window.__ModuleLoader__.load({
       'kpi.tokens.sub': 'Entrée {input} · Sortie {output}',
       'kpi.cost': 'Coût estimé',
       'kpi.cost.avg': 'Prix moyen {value} / {unit} tokens',
+      'cost.average': 'Prix moyen',
+      'cost.unitPrice': 'Prix unitaire',
+      'cost.usage': 'Utilisation',
+      'cost.amount': 'Montant',
+      'cost.perMillion': '{price} / 1M tokens',
+      'cost.peak': 'Heures pleines',
+      'cost.offPeak': 'Heures creuses',
       'kpi.sessions': 'Sessions',
       'kpi.sessions.sub': 'Environ {value} tokens par session',
       'kpi.cache': 'Taux de cache',
@@ -485,6 +520,13 @@ window.__ModuleLoader__.load({
       'kpi.tokens.sub': 'Eingabe {input} · Ausgabe {output}',
       'kpi.cost': 'Geschätzte Kosten',
       'kpi.cost.avg': 'Durchschnitt {value} / {unit} tokens',
+      'cost.average': 'Durchschnitt',
+      'cost.unitPrice': 'Stückpreis',
+      'cost.usage': 'Nutzung',
+      'cost.amount': 'Betrag',
+      'cost.perMillion': '{price} / 1M tokens',
+      'cost.peak': 'Stoßzeiten',
+      'cost.offPeak': 'Nebenzeiten',
       'kpi.sessions': 'Sitzungen',
       'kpi.sessions.sub': 'Etwa {value} tokens pro Sitzung',
       'kpi.cache': 'Cache-Trefferquote',
@@ -565,6 +607,13 @@ window.__ModuleLoader__.load({
       'kpi.tokens.sub': 'Ввод {input} · вывод {output}',
       'kpi.cost': 'Оценка стоимости',
       'kpi.cost.avg': 'Средняя цена {value} / {unit} tokens',
+      'cost.average': 'Средняя',
+      'cost.unitPrice': 'Цена за единицу',
+      'cost.usage': 'Использование',
+      'cost.amount': 'Сумма',
+      'cost.perMillion': '{price} / 1M tokens',
+      'cost.peak': 'Часы пик',
+      'cost.offPeak': 'Непиковые часы',
       'kpi.sessions': 'Сессии',
       'kpi.sessions.sub': 'В среднем {value} tokens на сессию',
       'kpi.cache': 'Доля попаданий в кэш',
@@ -645,6 +694,13 @@ window.__ModuleLoader__.load({
       'kpi.tokens.sub': 'Entrada {input} · Saída {output}',
       'kpi.cost': 'Custo estimado',
       'kpi.cost.avg': 'Preço médio {value} / {unit} tokens',
+      'cost.average': 'Média',
+      'cost.unitPrice': 'Preço unitário',
+      'cost.usage': 'Uso',
+      'cost.amount': 'Valor',
+      'cost.perMillion': '{price} / 1M tokens',
+      'cost.peak': 'Horário de pico',
+      'cost.offPeak': 'Horário fora de pico',
       'kpi.sessions': 'Sessões',
       'kpi.sessions.sub': 'Cerca de {value} tokens por sessão',
       'kpi.cache': 'Taxa de acerto do cache',
@@ -731,17 +787,22 @@ window.__ModuleLoader__.load({
 .dss-composer-pill:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
 .dss-composer-pill svg{width:14px;height:14px;flex:none}
 .dss-composer-pill-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.dss-composer-pill-sep{color:var(--dsw-alias-separator-primary);margin:0 6px}
+.dss-composer-pill-period{display:inline-flex;align-items:center;margin-left:2px;color:var(--dsw-alias-label-tertiary)}
+.dss-composer-pill-period svg{width:12px;height:12px;flex:none}
 .dss-cost-anchor{position:relative;display:inline-flex;min-width:0;max-width:100%}
 .dss-cost-dialog{position:absolute;right:0;bottom:calc(100% + 8px);z-index:30;width:min(300px,calc(100vw - 24px));box-sizing:border-box;padding:16px;border:0;border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);text-align:left}
 .dss-cost-dialog-title{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:8px;color:var(--dsw-alias-label-primary);font-weight:500}
 .dss-cost-dialog-title span:last-child{margin-left:auto;font-variant-numeric:tabular-nums}
 .dss-cost-dialog-sub{margin-top:2px;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px;text-align:right}
 .dss-cost-dialog-rule{border-top:.5px solid var(--dsw-alias-border-l2);margin-bottom:10px}
-.dss-cost-dialog-rows{display:grid;grid-template-columns:minmax(76px,auto) minmax(0,1fr);gap:6px 16px;margin:0;color:var(--dsw-alias-label-tertiary)}
-.dss-cost-dialog-rows dt{min-width:0;color:var(--dsw-alias-label-tertiary)}
-.dss-cost-dialog-rows dd{min-width:0;margin:0;text-align:right;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
-.dss-cost-dialog-foot{margin-top:10px;padding-top:8px;border-top:.5px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px;text-align:right}
+.dss-cost-average{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:2px 0 8px;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px}
+.dss-cost-average span:last-child{text-align:right;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}
+.dss-cost-section{margin-top:8px}
+.dss-cost-section-title{color:var(--dsw-alias-label-primary);font-size:12px;line-height:18px;font-weight:500}
+.dss-cost-section-rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;margin:2px 0 0;color:var(--dsw-alias-label-tertiary);font-size:11.5px;line-height:17px}
+.dss-cost-section-rows dt{margin:0}
+.dss-cost-section-rows dd{margin:0;text-align:right;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.dss-cost-period{display:flex;align-items:center;gap:5px;margin-top:10px;padding-top:8px;border-top:.5px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px}
 .dss-action-cost-anchor{position:relative;display:inline-flex;align-items:center;order:1}
 [data-clock="end"]:has(.dss-action-cost-anchor) > span:last-child{order:2}
 .dss-action-cost{display:inline-flex;align-items:center;gap:6px;padding:1px 8px;border:none;border-radius:var(--dsw-radius-sm);background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px));font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
@@ -991,6 +1052,17 @@ window.__ModuleLoader__.load({
       ], size);
     }
 
+    function IconMoon({ size = 12 }) {
+      return strokeSvg([h('path', { key: 'a', d: 'M10.6 9.5A4.6 4.6 0 0 1 6.5 3.3a4.6 4.6 0 1 0 4.1 6.2Z' })], size);
+    }
+
+    function IconSun({ size = 12 }) {
+      return strokeSvg([
+        h('circle', { key: 'a', cx: 8, cy: 8, r: 2.6 }),
+        h('path', { key: 'b', d: 'M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1' }),
+      ], size);
+    }
+
     function Segmented({ options, value, onChange, ariaLabel }) {
       return h('div', { className: 'dss-tabs', role: 'group', 'aria-label': ariaLabel },
         options.map((option) => h('button', {
@@ -1097,37 +1169,67 @@ window.__ModuleLoader__.load({
       return (input * prices.input + cacheRead * prices.cacheRead + cacheWrite * prices.cacheWrite + output * prices.output) / 1000000;
     }
 
-    function formatCostValue(value, symbol) {
-      const amount = typeof value === 'number' && Number.isFinite(value) ? value : 0;
-      const decimals = amount === 0 ? 2 : amount >= 0.01 ? 2 : amount >= 0.0001 ? 4 : 6;
-      return `${symbol}${amount.toFixed(decimals)}`;
+    function costTier(now = new Date()) {
+      const beijing = new Date(now.getTime() + 8 * 3600 * 1000);
+      const day = beijing.getUTCDay();
+      const hour = beijing.getUTCHours();
+      const peak = day !== 0 && day !== 6 && ((hour >= 9 && hour < 12) || (hour >= 14 && hour < 18));
+      return peak ? 'peak' : 'offpeak';
     }
 
-    function usageCostRows(usage, prices, currency, rate, symbol, t) {
+    function formatPreciseCost(value) {
+      const amount = typeof value === 'number' && Number.isFinite(value) ? value : 0;
+      if (amount === 0) return '0';
+      return amount.toFixed(8).replace(/0+$/, '').replace(/\.$/, '');
+    }
+
+    function formatUnitPrice(value) {
+      const amount = typeof value === 'number' && Number.isFinite(value) ? value : 0;
+      const text = amount >= 1
+        ? amount.toFixed(2).replace(/\.?0+$/, '')
+        : amount.toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+      return text === '' ? '0' : text;
+    }
+
+    function usageSections(usage, prices, currency, rate, symbol, t) {
       const input = countOf(usage.uncachedInputTokens) + countOf(usage.input);
       const cacheRead = countOf(usage.cacheReadTokens) + countOf(usage.cacheRead);
       const cacheWrite = countOf(usage.cacheWriteTokens) + countOf(usage.cacheWrite);
       const output = countOf(usage.outputTokens) + countOf(usage.output);
       const convert = (value) => (currency === 'usd' ? value / rate : value);
+      const section = (label, tokens, price) => ({
+        label,
+        unitPrice: t('cost.perMillion', { price: `${symbol}${formatUnitPrice(convert(price))}` }),
+        usage: formatExactTokens(tokens),
+        amount: `${symbol}${formatPreciseCost(convert((tokens * price) / 1000000))}`,
+      });
       return [
-        [t('legend.input'), formatCostValue(convert((input * prices.input) / 1000000), symbol)],
-        [t('legend.cacheRead'), formatCostValue(convert((cacheRead * prices.cacheRead) / 1000000), symbol)],
-        [t('legend.cacheWrite'), formatCostValue(convert((cacheWrite * prices.cacheWrite) / 1000000), symbol)],
-        [t('legend.output'), formatCostValue(convert((output * prices.output) / 1000000), symbol)],
+        section(t('legend.input'), input, prices.input),
+        section(t('legend.cacheRead'), cacheRead, prices.cacheRead),
+        section(t('legend.cacheWrite'), cacheWrite, prices.cacheWrite),
+        section(t('legend.output'), output, prices.output),
       ];
     }
 
-    function CostDetails({ t, costText, averageText, rows }) {
+    function CostDetails({ t, costText, averageText, sections, period }) {
+      const PeriodIcon = period === 'peak' ? IconSun : IconMoon;
       return h('div', { className: 'dss-cost-dialog', role: 'dialog', 'aria-label': t('kpi.cost') },
         h('div', { className: 'dss-cost-dialog-title' },
           h('span', null, t('kpi.cost')),
           h('span', null, costText)),
         h('div', { className: 'dss-cost-dialog-rule' }),
-        h('dl', { className: 'dss-cost-dialog-rows' },
-          rows.map(([label, value], index) => h(React.Fragment, { key: index },
-            h('dt', null, label),
-            h('dd', null, value)))),
-        averageText !== null ? h('div', { className: 'dss-cost-dialog-foot' }, averageText) : null);
+        h('div', { className: 'dss-cost-average' },
+          h('span', null, t('cost.average')),
+          h('span', null, averageText)),
+        sections.map((section, index) => h('div', { key: index, className: 'dss-cost-section' },
+          h('div', { className: 'dss-cost-section-title' }, section.label),
+          h('dl', { className: 'dss-cost-section-rows' },
+            h('dt', null, t('cost.unitPrice')), h('dd', null, section.unitPrice),
+            h('dt', null, t('cost.usage')), h('dd', null, section.usage),
+            h('dt', null, t('cost.amount')), h('dd', null, section.amount)))),
+        h('div', { className: 'dss-cost-period' },
+          h(PeriodIcon, { size: 12 }),
+          h('span', null, t(period === 'peak' ? 'cost.peak' : 'cost.offPeak'))));
     }
 
     function useCostDialog(open, setOpen) {
@@ -1168,7 +1270,9 @@ window.__ModuleLoader__.load({
       const perMillionCny = (costCny / total) * 1000000;
       const average = averagePriceUnit(currency === 'usd' ? perMillionCny / rate : perMillionCny);
       const symbol = currency === 'usd' ? '$' : '¥';
-      const averageText = t('kpi.cost.avg', { value: `${symbol}${average.value}`, unit: average.unit });
+      const averageText = `${symbol}${average.value} / ${average.unit} tokens`;
+      const period = costTier();
+      const periodLabel = t(period === 'peak' ? 'cost.peak' : 'cost.offPeak');
       return h('span', { className: 'dss-cost-anchor', ref: rootRef },
         h('button', {
           type: 'button',
@@ -1176,14 +1280,20 @@ window.__ModuleLoader__.load({
           'data-composer-stat': 'session-cost',
           'aria-haspopup': 'dialog',
           'aria-expanded': open,
-          title: averageText,
+          title: `${symbol}${cost.toFixed(2)} · ${t('kpi.cost.avg', { value: `${symbol}${average.value}`, unit: average.unit })} · ${periodLabel}`,
           onClick: () => setOpen((value) => !value),
         },
           h(IconCost, { size: 14 }),
-          h('span', { className: 'dss-composer-pill-label' }, `${symbol}${cost.toFixed(2)}`),
-          h('span', { className: 'dss-composer-pill-sep', 'aria-hidden': 'true' }, '·'),
-          h('span', { className: 'dss-composer-pill-label' }, `${symbol}${average.value}/${average.unit}`)),
-        open ? h(CostDetails, { t, costText: `${symbol}${cost.toFixed(2)}`, averageText, rows: usageCostRows(usage, pricing.prices, currency, rate, symbol, t) }) : null);
+          h('span', { className: 'dss-composer-pill-label' }, `${symbol}${cost.toFixed(2)}\u2003·\u2003${symbol}${average.value}/${average.unit}`),
+          h('span', { className: 'dss-composer-pill-period', title: periodLabel },
+            h(period === 'peak' ? IconSun : IconMoon, { size: 12 }))),
+        open ? h(CostDetails, {
+          t,
+          costText: `${symbol}${formatPreciseCost(cost)}`,
+          averageText,
+          sections: usageSections(usage, pricing.prices, currency, rate, symbol, t),
+          period,
+        }) : null);
     }
 
     function AssistantCostAction({ messageId, useChat, t, localeService }) {
@@ -1209,19 +1319,26 @@ window.__ModuleLoader__.load({
       const cost = currency === 'usd' ? costCny / rate : costCny;
       const symbol = currency === 'usd' ? '$' : '¥';
       const average = averagePriceUnit(currency === 'usd' ? (costCny / total) * 1000000 / rate : (costCny / total) * 1000000);
-      const averageText = t('kpi.cost.avg', { value: `${symbol}${average.value}`, unit: average.unit });
+      const averageText = `${symbol}${average.value} / ${average.unit} tokens`;
+      const period = costTier();
       return h('span', { className: 'dss-action-cost-anchor', ref: rootRef },
         h('button', {
           type: 'button',
           className: 'dss-action-cost',
           'aria-haspopup': 'dialog',
           'aria-expanded': open,
-          title: averageText,
+          title: `${t('kpi.cost.avg', { value: `${symbol}${average.value}`, unit: average.unit })} · ${t(period === 'peak' ? 'cost.peak' : 'cost.offPeak')}`,
           onClick: () => setOpen((value) => !value),
         },
           h(IconCost, { size: 12 }),
           h('span', null, `${t('kpi.cost')} ${symbol}${cost.toFixed(2)}`)),
-        open ? h(CostDetails, { t, costText: `${symbol}${cost.toFixed(2)}`, averageText, rows: usageCostRows(usage, pricing.prices, currency, rate, symbol, t) }) : null);
+        open ? h(CostDetails, {
+          t,
+          costText: `${symbol}${formatPreciseCost(cost)}`,
+          averageText,
+          sections: usageSections(usage, pricing.prices, currency, rate, symbol, t),
+          period,
+        }) : null);
     }
 
     function BarTooltip({ point, t, left, bucket, money, symbol }) {
