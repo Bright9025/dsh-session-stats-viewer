@@ -891,6 +891,15 @@ window.__ModuleLoader__.load({
 .dss-settings-section-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:7px;padding:6px;border:none;border-radius:6px;background:transparent;color:inherit;font:inherit;cursor:pointer}
 .dss-settings-section-toggle:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .dss-settings-section-toggle .dss-settings-subtitle{margin:0}
+.dss-settings-section-head{display:flex;align-items:center;gap:2px;margin-top:7px}
+.dss-settings-section-head .dss-settings-section-toggle{flex:1;width:auto;margin-top:0}
+.dss-settings-row-group{display:flex;flex-direction:column}
+.dss-settings-row-line{display:flex;align-items:center;gap:2px}
+.dss-settings-row-line .dss-settings-row{flex:1;width:auto}
+.dss-info-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;padding:0;border:none;border-radius:50%;background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer}
+.dss-info-btn:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-interactive-bg-hover)}
+.dss-info-btn svg{width:13px;height:13px}
+.dss-settings-hint-inline{display:block;padding:0 6px 6px 28px}
 .dss-settings-chevron{display:inline-flex;align-items:center;color:var(--dsw-alias-label-tertiary)}
 .dss-settings-chevron svg{width:12px;height:12px}
 .dss-settings-section-body{padding-top:2px}
@@ -1138,6 +1147,13 @@ window.__ModuleLoader__.load({
     function IconChevron({ size = 12, open = false }) {
       return strokeSvg([
         h('path', { key: 'a', d: open ? 'M3 5.5l5 5 5-5' : 'M5.5 3l5 5-5 5' }),
+      ], size);
+    }
+
+    function IconInfo({ size = 13 }) {
+      return strokeSvg([
+        h('circle', { key: 'a', cx: 8, cy: 8, r: 6.2 }),
+        h('path', { key: 'b', d: 'M8 7.1v4.1M8 4.7v.3' }),
       ], size);
     }
 
@@ -1817,6 +1833,7 @@ window.__ModuleLoader__.load({
       const [rateDraft, setRateDraft] = React.useState(String(prefs.fixedRate));
       const [priceDraft, setPriceDraft] = React.useState(() => ({ ...prefs.otherPricing }));
       const [pricesOpen, setPricesOpen] = React.useState(false);
+      const [hintOpen, setHintOpen] = React.useState(null);
       const rootRef = React.useRef(null);
       React.useEffect(() => {
         setRateDraft(String(prefs.fixedRate));
@@ -1850,17 +1867,27 @@ window.__ModuleLoader__.load({
         if (Number.isFinite(value) && value > 0) savePreferences({ otherPricing: { ...prefs.otherPricing, [key]: value } });
         else setPriceDraft({ ...prefs.otherPricing });
       };
-      const toggleRow = (label, hint, value, key) => h('button', {
-        type: 'button',
-        className: 'dss-settings-row',
-        role: 'switch',
-        'aria-checked': value,
-        onClick: () => savePreferences({ [key]: !value }),
-      },
-        h('span', { className: 'dss-settings-copy' },
-          h('span', { className: 'dss-settings-label' }, label),
-          hint ? h('span', { className: 'dss-settings-hint' }, hint) : null),
-        h('span', { className: 'dss-switch', 'data-on': value }, h('span', { className: 'dss-switch-knob' })));
+      const toggleRow = (label, hint, value, key) => h('div', { className: 'dss-settings-row-group' },
+        h('div', { className: 'dss-settings-row-line' },
+          h('button', {
+            type: 'button',
+            className: 'dss-settings-row',
+            role: 'switch',
+            'aria-checked': value,
+            onClick: () => savePreferences({ [key]: !value }),
+          },
+            h('span', { className: 'dss-settings-copy' },
+              h('span', { className: 'dss-settings-label' }, label)),
+            h('span', { className: 'dss-switch', 'data-on': value }, h('span', { className: 'dss-switch-knob' }))),
+          hint ? h('button', {
+            type: 'button',
+            className: 'dss-info-btn',
+            title: hint,
+            'aria-label': hint,
+            'aria-expanded': hintOpen === key,
+            onClick: () => setHintOpen((current) => (current === key ? null : key)),
+          }, h(IconInfo, { size: 13 })) : null),
+        hint !== null && hintOpen === key ? h('div', { className: 'dss-settings-hint dss-settings-hint-inline' }, hint) : null);
       return h('div', { className: 'dss-settings-wrap', ref: rootRef },
         h('button', {
           type: 'button',
@@ -1894,17 +1921,26 @@ window.__ModuleLoader__.load({
               }),
               h('span', { className: 'dss-settings-rate-unit' }, 'CNY / USD'))) : null,
           toggleRow(t('settings.costDetail'), t('settings.costDetail.hint'), prefs.detailedCost, 'detailedCost'),
-          h('button', {
-            type: 'button',
-            className: 'dss-settings-section-toggle',
-            'aria-expanded': pricesOpen,
-            onClick: () => setPricesOpen((value) => !value),
-          },
-            h('span', { className: 'dss-settings-subtitle' }, t('settings.otherPricing')),
-            h('span', { className: 'dss-settings-chevron', 'data-open': pricesOpen },
-              h(IconChevron, { size: 12, open: pricesOpen }))),
+          h('div', { className: 'dss-settings-section-head' },
+            h('button', {
+              type: 'button',
+              className: 'dss-settings-section-toggle',
+              'aria-expanded': pricesOpen,
+              onClick: () => setPricesOpen((value) => !value),
+            },
+              h('span', { className: 'dss-settings-subtitle' }, t('settings.otherPricing')),
+              h('span', { className: 'dss-settings-chevron', 'data-open': pricesOpen },
+                h(IconChevron, { size: 12, open: pricesOpen }))),
+            h('button', {
+              type: 'button',
+              className: 'dss-info-btn',
+              title: t('settings.otherPricing.hint'),
+              'aria-label': t('settings.otherPricing.hint'),
+              'aria-expanded': hintOpen === 'otherPricing',
+              onClick: () => setHintOpen((current) => (current === 'otherPricing' ? null : 'otherPricing')),
+            }, h(IconInfo, { size: 13 }))),
+          hintOpen === 'otherPricing' ? h('div', { className: 'dss-settings-hint dss-settings-hint-inline' }, t('settings.otherPricing.hint')) : null,
           pricesOpen ? h('div', { className: 'dss-settings-section-body' },
-            h('div', { className: 'dss-settings-hint', style: { padding: '0 6px 4px' } }, t('settings.otherPricing.hint')),
             h('div', { className: 'dss-settings-price-grid' },
               [['input', t('legend.input')], ['cacheRead', t('legend.cacheRead')], ['cacheWrite', t('legend.cacheWrite')], ['output', t('legend.output')]].map(([key, label]) => h('label', { key, className: 'dss-settings-price-row' },
                 h('span', { className: 'dss-settings-price-label' }, label),
