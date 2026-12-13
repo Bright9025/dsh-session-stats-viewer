@@ -1251,8 +1251,9 @@ window.__ModuleLoader__.load({
     }
 
     function priceForClientModel(model, otherPricing, at = Date.now()) {
+      const effectiveModel = model === null || model === undefined ? 'deepseek-flash' : model;
       const fallback = otherPricing !== null && typeof otherPricing === 'object' ? otherPricing : {};
-      if (!isDeepseekModel(model)) {
+      if (!isDeepseekModel(effectiveModel)) {
         return {
           input: Number.isFinite(Number(fallback.input)) ? Number(fallback.input) : 0.5,
           cacheRead: Number.isFinite(Number(fallback.cacheRead)) ? Number(fallback.cacheRead) : 0.05,
@@ -1423,7 +1424,7 @@ window.__ModuleLoader__.load({
           onClick: () => setOpen((value) => !value),
         },
           h(IconCost, { size: 14 }),
-          h('span', { className: 'dss-composer-pill-label' }, `${symbol}${cost.toFixed(2)}\u00A0·\u00A0${symbol}${average.value}/${average.unit}`),
+          h('span', { className: 'dss-composer-pill-label' }, `${symbol}${cost.toFixed(2)}\u2002·\u2002${symbol}${average.value}/${average.unit}`),
           h('span', { className: 'dss-composer-pill-period', title: periodLabel },
             h(PeriodIcon, { size: 12 }))),
         open ? h(CostDetails, {

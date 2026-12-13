@@ -101,7 +101,7 @@ export function apply(ctx, config) {
         path: 'api/session-stats.model',
         methods: ['POST'],
         requestBody: 'buffered',
-        fetch: (request) => handleSessionModel(store, request),
+        fetch: (request) => handleSessionModel(ctx, store, request),
       });
     } catch (error) {
       ctx.logger?.warn?.(`session-stats: model route failed: ${String(error?.message ?? error)}`);
@@ -980,7 +980,7 @@ let balanceCache = { at: 0, body: null };
  * @param {Request} request - Buffered request with `{sessionId}`.
  * @returns {Promise<Response>}
  */
-async function handleSessionModel(store, request) {
+async function handleSessionModel(ctx, store, request) {
   let body = null;
   try {
     body = await request.json();
@@ -989,6 +989,21 @@ async function handleSessionModel(store, request) {
   }
   const sessionId = typeof body?.sessionId === 'string' ? body.sessionId : '';
   if (sessionId.length === 0) return reply(400, { code: 'bad_request', message: '缺少 sessionId。' });
+  const respond = (model) => new Response(JSON.stringify({ ok: true, model }), {
+    status: 200,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  });
+  try {
+    const log = await ctx.sessionQuery.readSession(sessionId);
+    for (let index = log.events.length - 1; index >= 0; index -= 1) {
+      const event = log.events[index];
+      if (event?.type !== 'assistant/message') continue;
+      const model = event.data?.message?.source?.model ?? event.data?.source?.model;
+      if (typeof model === 'string' && model.length > 0) return respond(model);
+    }
+  } catch {
+    /* Fall through to the cached fold. */
+  }
   try {
     const { fold } = await store.read({ force: false });
     const session = fold.sessions.find((entry) => entry.id === sessionId);
@@ -1008,10 +1023,7 @@ async function handleSessionModel(store, request) {
         }
       }
     }
-    return new Response(JSON.stringify({ ok: true, model }), {
-      status: 200,
-      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
-    });
+    return respond(model);
   } catch (error) {
     return reply(500, { code: 'model_failed', message: String(error?.message ?? error) });
   }
