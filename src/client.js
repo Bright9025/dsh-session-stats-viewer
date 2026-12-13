@@ -23,6 +23,7 @@ window.__ModuleLoader__.load({
       liveRate: true,
       fixedRate: 7.2,
       detailedCost: false,
+      otherPricing: { input: 0.5, cacheRead: 0.05, cacheWrite: 0.5, output: 2 },
       range: '7d',
     };
     const preferenceListeners = new Set();
@@ -40,6 +41,12 @@ window.__ModuleLoader__.load({
               liveRate: parsed.liveRate !== false,
               fixedRate: Number.isFinite(Number(parsed.fixedRate)) && Number(parsed.fixedRate) > 0 ? Number(parsed.fixedRate) : 7.2,
               detailedCost: parsed.detailedCost === true,
+              otherPricing: {
+                input: Number.isFinite(Number(parsed.otherPricing?.input)) && Number(parsed.otherPricing.input) > 0 ? Number(parsed.otherPricing.input) : 0.5,
+                cacheRead: Number.isFinite(Number(parsed.otherPricing?.cacheRead)) && Number(parsed.otherPricing.cacheRead) > 0 ? Number(parsed.otherPricing.cacheRead) : 0.05,
+                cacheWrite: Number.isFinite(Number(parsed.otherPricing?.cacheWrite)) && Number(parsed.otherPricing.cacheWrite) > 0 ? Number(parsed.otherPricing.cacheWrite) : 0.5,
+                output: Number.isFinite(Number(parsed.otherPricing?.output)) && Number(parsed.otherPricing.output) > 0 ? Number(parsed.otherPricing.output) : 2,
+              },
               range: RANGE_IDS.includes(parsed.range) ? parsed.range : '7d',
             };
           }
@@ -94,6 +101,7 @@ window.__ModuleLoader__.load({
       'cost.perMillion': '{price} / 百万 tokens',
       'cost.peak': '高峰时段',
       'cost.offPeak': '空闲时段',
+      'cost.flat': '固定价格',
       'kpi.sessions': '会话数',
       'kpi.sessions.sub': '平均每会话 {value} tokens',
       'kpi.cache': '缓存命中率',
@@ -156,6 +164,8 @@ window.__ModuleLoader__.load({
       'settings.fixedRate': '固定汇率',
       'settings.costDetail': '分项明细',
       'settings.costDetail.hint': '关闭时只显示总金额',
+      'settings.otherPricing': '其他模型单价',
+      'settings.otherPricing.hint': '非 DeepSeek 模型按此 CNY/1M tokens 计价',
       'balance.title': '余额',
       'balance.noKey': '未配置 DEEPSEEK_API_KEY',
       'balance.error': '余额读取失败',
@@ -183,6 +193,7 @@ window.__ModuleLoader__.load({
       'cost.perMillion': '{price} / 1M tokens',
       'cost.peak': 'Peak hours',
       'cost.offPeak': 'Off-peak hours',
+      'cost.flat': 'Fixed price',
       'kpi.sessions': 'Sessions',
       'kpi.sessions.sub': 'About {value} tokens each',
       'kpi.cache': 'Cache hit rate',
@@ -245,6 +256,8 @@ window.__ModuleLoader__.load({
       'settings.fixedRate': 'Fixed rate',
       'settings.costDetail': 'Cost breakdown',
       'settings.costDetail.hint': 'Off: total amount only',
+      'settings.otherPricing': 'Other model prices',
+      'settings.otherPricing.hint': 'Used for non-DeepSeek models (CNY / 1M tokens)',
       'balance.title': 'Balance',
       'balance.noKey': 'DEEPSEEK_API_KEY is not configured',
       'balance.error': 'Could not read balance',
@@ -272,6 +285,7 @@ window.__ModuleLoader__.load({
       'cost.perMillion': '{price} / 100万 tokens',
       'cost.peak': 'ピーク時間',
       'cost.offPeak': 'オフピーク時間',
+      'cost.flat': '固定価格',
       'kpi.sessions': 'セッション数',
       'kpi.sessions.sub': '1 セッションあたり平均 {value} tokens',
       'kpi.cache': 'キャッシュヒット率',
@@ -334,6 +348,8 @@ window.__ModuleLoader__.load({
       'settings.fixedRate': '固定レート',
       'settings.costDetail': '内訳',
       'settings.costDetail.hint': 'オフ: 合計金額のみ',
+      'settings.otherPricing': '他モデル単価',
+      'settings.otherPricing.hint': 'DeepSeek 以外のモデルに適用（CNY / 100万 tokens）',
       'balance.title': '残高',
       'balance.noKey': 'DEEPSEEK_API_KEY が未設定です',
       'balance.error': '残高を取得できません',
@@ -361,6 +377,7 @@ window.__ModuleLoader__.load({
       'cost.perMillion': '{price} / 1M tokens',
       'cost.peak': 'Horas punta',
       'cost.offPeak': 'Horas valle',
+      'cost.flat': 'Precio fijo',
       'kpi.sessions': 'Sesiones',
       'kpi.sessions.sub': 'Media de {value} tokens por sesión',
       'kpi.cache': 'Tasa de acierto de caché',
@@ -423,6 +440,8 @@ window.__ModuleLoader__.load({
       'settings.fixedRate': 'Tipo fijo',
       'settings.costDetail': 'Desglose',
       'settings.costDetail.hint': 'Desactivado: solo el total',
+      'settings.otherPricing': 'Precios otros modelos',
+      'settings.otherPricing.hint': 'Para modelos no DeepSeek (CNY / 1M tokens)',
       'balance.title': 'Saldo',
       'balance.noKey': 'DEEPSEEK_API_KEY no está configurada',
       'balance.error': 'No se pudo leer el saldo',
@@ -450,6 +469,7 @@ window.__ModuleLoader__.load({
       'cost.perMillion': '{price} / 1M tokens',
       'cost.peak': 'Heures pleines',
       'cost.offPeak': 'Heures creuses',
+      'cost.flat': 'Prix fixe',
       'kpi.sessions': 'Sessions',
       'kpi.sessions.sub': 'Environ {value} tokens par session',
       'kpi.cache': 'Taux de cache',
@@ -512,6 +532,8 @@ window.__ModuleLoader__.load({
       'settings.fixedRate': 'Taux fixe',
       'settings.costDetail': 'Détail',
       'settings.costDetail.hint': 'Désactivé : total uniquement',
+      'settings.otherPricing': 'Prix autres modèles',
+      'settings.otherPricing.hint': 'Pour les modèles non DeepSeek (CNY / 1M tokens)',
       'balance.title': 'Solde',
       'balance.noKey': 'DEEPSEEK_API_KEY n’est pas configurée',
       'balance.error': 'Impossible de lire le solde',
@@ -539,6 +561,7 @@ window.__ModuleLoader__.load({
       'cost.perMillion': '{price} / 1M tokens',
       'cost.peak': 'Stoßzeiten',
       'cost.offPeak': 'Nebenzeiten',
+      'cost.flat': 'Festpreis',
       'kpi.sessions': 'Sitzungen',
       'kpi.sessions.sub': 'Etwa {value} tokens pro Sitzung',
       'kpi.cache': 'Cache-Trefferquote',
@@ -601,6 +624,8 @@ window.__ModuleLoader__.load({
       'settings.fixedRate': 'Fester Kurs',
       'settings.costDetail': 'Aufschlüsselung',
       'settings.costDetail.hint': 'Aus: nur Gesamtbetrag',
+      'settings.otherPricing': 'Preise anderer Modelle',
+      'settings.otherPricing.hint': 'Für Nicht-DeepSeek-Modelle (CNY / 1M tokens)',
       'balance.title': 'Guthaben',
       'balance.noKey': 'DEEPSEEK_API_KEY ist nicht konfiguriert',
       'balance.error': 'Guthaben konnte nicht gelesen werden',
@@ -628,6 +653,7 @@ window.__ModuleLoader__.load({
       'cost.perMillion': '{price} / 1M tokens',
       'cost.peak': 'Часы пик',
       'cost.offPeak': 'Непиковые часы',
+      'cost.flat': 'Фиксированная цена',
       'kpi.sessions': 'Сессии',
       'kpi.sessions.sub': 'В среднем {value} tokens на сессию',
       'kpi.cache': 'Доля попаданий в кэш',
@@ -690,6 +716,8 @@ window.__ModuleLoader__.load({
       'settings.fixedRate': 'Фиксированный курс',
       'settings.costDetail': 'Детализация',
       'settings.costDetail.hint': 'Выкл.: только сумма',
+      'settings.otherPricing': 'Цены других моделей',
+      'settings.otherPricing.hint': 'Для моделей не DeepSeek (CNY / 1M tokens)',
       'balance.title': 'Баланс',
       'balance.noKey': 'DEEPSEEK_API_KEY не настроен',
       'balance.error': 'Не удалось прочитать баланс',
@@ -717,6 +745,7 @@ window.__ModuleLoader__.load({
       'cost.perMillion': '{price} / 1M tokens',
       'cost.peak': 'Horário de pico',
       'cost.offPeak': 'Horário fora de pico',
+      'cost.flat': 'Preço fixo',
       'kpi.sessions': 'Sessões',
       'kpi.sessions.sub': 'Cerca de {value} tokens por sessão',
       'kpi.cache': 'Taxa de acerto do cache',
@@ -779,6 +808,8 @@ window.__ModuleLoader__.load({
       'settings.fixedRate': 'Taxa fixa',
       'settings.costDetail': 'Detalhamento',
       'settings.costDetail.hint': 'Desativado: apenas o total',
+      'settings.otherPricing': 'Preços de outros modelos',
+      'settings.otherPricing.hint': 'Para modelos não DeepSeek (CNY / 1M tokens)',
       'balance.title': 'Saldo',
       'balance.noKey': 'DEEPSEEK_API_KEY não está configurada',
       'balance.error': 'Não foi possível ler o saldo',
@@ -831,7 +862,7 @@ window.__ModuleLoader__.load({
 .dss-icon-btn:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent);color:var(--dsw-alias-label-primary)}
 .dss-icon-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
 .dss-settings-wrap{position:relative;display:inline-flex}
-.dss-settings-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:25;box-sizing:border-box;width:236px;padding:8px;border:0;border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent)}
+.dss-settings-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:25;box-sizing:border-box;width:236px;padding:8px;border:0;border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);max-height:calc(100vh - 80px);overflow-y:auto}
 .dss-settings-title{padding:4px 6px 6px;font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary);font-weight:600}
 .dss-settings-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:7px 6px;border:none;border-radius:7px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .dss-settings-row:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent)}
@@ -843,6 +874,10 @@ window.__ModuleLoader__.load({
 .dss-settings-rate-field input{box-sizing:border-box;width:64px;height:24px;padding:0 6px;border:.5px solid var(--dsw-alias-border-l2);border-radius:6px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:11.5px;text-align:right;font-variant-numeric:tabular-nums;outline:none}
 .dss-settings-rate-field input:focus{border-color:var(--dsw-alias-brand-primary)}
 .dss-settings-rate-unit{font-size:10px;line-height:14px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
+.dss-settings-subtitle{margin:9px 6px 2px;font-size:11px;line-height:16px;font-weight:500;color:var(--dsw-alias-label-primary)}
+.dss-settings-price-grid{display:flex;flex-direction:column;gap:3px;padding:2px 6px 6px}
+.dss-settings-price-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.dss-settings-price-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;line-height:16px;color:var(--dsw-alias-label-secondary)}
 .dss-switch{position:relative;flex:none;width:28px;height:16px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 16%,transparent);transition:background .15s ease}
 .dss-switch[data-on="true"]{background:var(--dsw-alias-brand-primary)}
 .dss-switch-knob{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s ease}
@@ -1195,6 +1230,81 @@ window.__ModuleLoader__.load({
       return peak ? 'peak' : 'offpeak';
     }
 
+    const DEEPSEEK_CLIENT_PRICES = {
+      'deepseek-flash': { offpeak: { hit: 0.02, miss: 1, output: 4 }, peak: { hit: 0.04, miss: 2, output: 8 } },
+      'deepseek-v4-flash': { offpeak: { hit: 0.02, miss: 1, output: 4 }, peak: { hit: 0.04, miss: 2, output: 8 } },
+      'deepseek-v4-flash-vision-exp': { offpeak: { hit: 0.02, miss: 1, output: 4 }, peak: { hit: 0.04, miss: 2, output: 8 } },
+      'deepseek-v4-pro': { offpeak: { hit: 0.15, miss: 4.5, output: 13.5 }, peak: { hit: 0.3, miss: 9, output: 27 } },
+      '*': { offpeak: { hit: 0.02, miss: 1, output: 4 }, peak: { hit: 0.04, miss: 2, output: 8 } },
+    };
+
+    function isDeepseekModel(model) {
+      return typeof model === 'string' && model.toLowerCase().startsWith('deepseek');
+    }
+
+    function deepseekClientKey(model) {
+      if (typeof model !== 'string') return '*';
+      const id = model.toLowerCase();
+      if (DEEPSEEK_CLIENT_PRICES[id] !== undefined) return id;
+      if (!id.startsWith('deepseek')) return '*';
+      return id.includes('pro') ? 'deepseek-v4-pro' : 'deepseek-flash';
+    }
+
+    function priceForClientModel(model, otherPricing, at = Date.now()) {
+      const fallback = otherPricing !== null && typeof otherPricing === 'object' ? otherPricing : {};
+      if (!isDeepseekModel(model)) {
+        return {
+          input: Number.isFinite(Number(fallback.input)) ? Number(fallback.input) : 0.5,
+          cacheRead: Number.isFinite(Number(fallback.cacheRead)) ? Number(fallback.cacheRead) : 0.05,
+          cacheWrite: Number.isFinite(Number(fallback.cacheWrite)) ? Number(fallback.cacheWrite) : 0.5,
+          output: Number.isFinite(Number(fallback.output)) ? Number(fallback.output) : 2,
+          tier: 'flat',
+        };
+      }
+      const row = DEEPSEEK_CLIENT_PRICES[deepseekClientKey(model)];
+      const peak = costTier(new Date(at)) === 'peak';
+      const table = peak ? row.peak : row.offpeak;
+      return {
+        input: table.miss,
+        cacheRead: table.hit,
+        cacheWrite: table.hit,
+        output: table.output,
+        tier: peak ? 'peak' : 'offpeak',
+      };
+    }
+
+    const SESSION_MODEL_CACHE = new Map();
+
+    function useSessionModel(sessionId) {
+      const [model, setModel] = React.useState(() => (typeof sessionId === 'string' ? SESSION_MODEL_CACHE.get(sessionId) ?? null : null));
+      React.useEffect(() => {
+        if (typeof sessionId !== 'string' || sessionId.length === 0) return undefined;
+        if (SESSION_MODEL_CACHE.has(sessionId)) {
+          setModel(SESSION_MODEL_CACHE.get(sessionId));
+          return undefined;
+        }
+        let alive = true;
+        fetch('api/session-stats.model', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ sessionId }),
+          cache: 'no-store',
+        })
+          .then((response) => (response.ok ? response.json() : null))
+          .then((value) => {
+            if (value !== null && value.ok === true && typeof value.model === 'string') {
+              SESSION_MODEL_CACHE.set(sessionId, value.model);
+              if (alive) setModel(value.model);
+            }
+          })
+          .catch(() => undefined);
+        return () => {
+          alive = false;
+        };
+      }, [sessionId]);
+      return model;
+    }
+
     function formatPreciseCost(value) {
       const amount = typeof value === 'number' && Number.isFinite(value) ? value : 0;
       if (amount === 0) return '0';
@@ -1230,7 +1340,8 @@ window.__ModuleLoader__.load({
     }
 
     function CostDetails({ t, costText, averageText, sections, period, detailed }) {
-      const PeriodIcon = period === 'peak' ? IconSun : IconMoon;
+      const PeriodIcon = period === 'peak' ? IconSun : period === 'flat' ? IconCost : IconMoon;
+      const periodKey = period === 'peak' ? 'cost.peak' : period === 'flat' ? 'cost.flat' : 'cost.offPeak';
       if (!detailed) {
         return h('div', { className: 'dss-cost-dialog', role: 'dialog', 'aria-label': t('kpi.cost') },
           h('div', { className: 'dss-cost-dialog-title' },
@@ -1253,7 +1364,7 @@ window.__ModuleLoader__.load({
             h('dt', null, t('cost.amount')), h('dd', null, section.amount)))),
         h('div', { className: 'dss-cost-period' },
           h(PeriodIcon, { size: 12 }),
-          h('span', null, t(period === 'peak' ? 'cost.peak' : 'cost.offPeak'))));
+          h('span', null, t(periodKey))));
     }
 
     function useCostDialog(open, setOpen) {
@@ -1277,26 +1388,30 @@ window.__ModuleLoader__.load({
       return rootRef;
     }
 
-    function ComposerCostPill({ useProjection, t, localeService }) {
+    function ComposerCostPill({ useProjection, t, localeService, sessionId }) {
       const prefs = usePreferences();
       const [open, setOpen] = React.useState(false);
       const rootRef = useCostDialog(open, setOpen);
       const usage = useProjection('tokenUsage');
       const pricing = usePricing();
       const currency = useLocaleCurrency(localeService);
+      const model = useSessionModel(sessionId);
       if (!prefs.showComposerCost) return null;
       if (usage === undefined || usage === null || pricing === null) return null;
       const total = usageTotal(usage);
       if (total <= 0) return null;
-      const costCny = priceUsage(usage, pricing.prices);
+      const prices = priceForClientModel(model, prefs.otherPricing);
+      const costCny = priceUsage(usage, prices);
       const rate = prefs.liveRate ? pricing.rate : (Number.isFinite(prefs.fixedRate) && prefs.fixedRate > 0 ? prefs.fixedRate : 7.2);
       const cost = currency === 'usd' ? costCny / rate : costCny;
       const perMillionCny = (costCny / total) * 1000000;
       const average = averagePriceUnit(currency === 'usd' ? perMillionCny / rate : perMillionCny);
       const symbol = currency === 'usd' ? '$' : '¥';
       const averageText = `${symbol}${average.value} / ${average.unit} tokens`;
-      const period = costTier();
-      const periodLabel = t(period === 'peak' ? 'cost.peak' : 'cost.offPeak');
+      const period = prices.tier;
+      const periodKey = period === 'peak' ? 'cost.peak' : period === 'flat' ? 'cost.flat' : 'cost.offPeak';
+      const periodLabel = t(periodKey);
+      const PeriodIcon = period === 'peak' ? IconSun : period === 'flat' ? IconCost : IconMoon;
       return h('span', { className: 'dss-cost-anchor', ref: rootRef },
         h('button', {
           type: 'button',
@@ -1310,23 +1425,24 @@ window.__ModuleLoader__.load({
           h(IconCost, { size: 14 }),
           h('span', { className: 'dss-composer-pill-label' }, `${symbol}${cost.toFixed(2)}\u00A0·\u00A0${symbol}${average.value}/${average.unit}`),
           h('span', { className: 'dss-composer-pill-period', title: periodLabel },
-            h(period === 'peak' ? IconSun : IconMoon, { size: 12 }))),
+            h(PeriodIcon, { size: 12 }))),
         open ? h(CostDetails, {
           t,
           costText: `${symbol}${formatPreciseCost(cost)}`,
           averageText,
-          sections: usageSections(usage, pricing.prices, currency, rate, symbol, t),
+          sections: usageSections(usage, prices, currency, rate, symbol, t),
           period,
           detailed: prefs.detailedCost,
         }) : null);
     }
 
-    function AssistantCostAction({ messageId, useChat, t, localeService }) {
+    function AssistantCostAction({ messageId, useChat, t, localeService, sessionId }) {
       const prefs = usePreferences();
       const [open, setOpen] = React.useState(false);
       const rootRef = useCostDialog(open, setOpen);
       const pricing = usePricing();
       const currency = useLocaleCurrency(localeService);
+      const model = useSessionModel(sessionId);
       const usage = useChat((snapshot) => {
         for (const node of snapshot.nodes.values()) {
           if (node !== undefined && node.kind === 'turn-tail' && node.data?.closing?.finalNode?.messageId === messageId) {
@@ -1339,20 +1455,22 @@ window.__ModuleLoader__.load({
       if (usage === undefined || usage === null || pricing === null) return null;
       const total = usageTotal(usage);
       if (total <= 0) return null;
-      const costCny = priceUsage(usage, pricing.prices);
+      const prices = priceForClientModel(model, prefs.otherPricing);
+      const costCny = priceUsage(usage, prices);
       const rate = prefs.liveRate ? pricing.rate : (Number.isFinite(prefs.fixedRate) && prefs.fixedRate > 0 ? prefs.fixedRate : 7.2);
       const cost = currency === 'usd' ? costCny / rate : costCny;
       const symbol = currency === 'usd' ? '$' : '¥';
       const average = averagePriceUnit(currency === 'usd' ? (costCny / total) * 1000000 / rate : (costCny / total) * 1000000);
       const averageText = `${symbol}${average.value} / ${average.unit} tokens`;
-      const period = costTier();
+      const period = prices.tier;
+      const periodKey = period === 'peak' ? 'cost.peak' : period === 'flat' ? 'cost.flat' : 'cost.offPeak';
       return h('span', { className: 'dss-action-cost-anchor', ref: rootRef },
         h('button', {
           type: 'button',
           className: 'dss-action-cost',
           'aria-haspopup': 'dialog',
           'aria-expanded': open,
-          title: `${t('kpi.cost.avg', { value: `${symbol}${average.value}`, unit: average.unit })} · ${t(period === 'peak' ? 'cost.peak' : 'cost.offPeak')}`,
+          title: `${t('kpi.cost.avg', { value: `${symbol}${average.value}`, unit: average.unit })} · ${t(periodKey)}`,
           onClick: () => setOpen((value) => !value),
         },
           h(IconCost, { size: 12 }),
@@ -1361,7 +1479,7 @@ window.__ModuleLoader__.load({
           t,
           costText: `${symbol}${formatPreciseCost(cost)}`,
           averageText,
-          sections: usageSections(usage, pricing.prices, currency, rate, symbol, t),
+          sections: usageSections(usage, prices, currency, rate, symbol, t),
           period,
           detailed: prefs.detailedCost,
         }) : null);
@@ -1662,10 +1780,14 @@ window.__ModuleLoader__.load({
       const prefs = usePreferences();
       const [open, setOpen] = React.useState(false);
       const [rateDraft, setRateDraft] = React.useState(String(prefs.fixedRate));
+      const [priceDraft, setPriceDraft] = React.useState(() => ({ ...prefs.otherPricing }));
       const rootRef = React.useRef(null);
       React.useEffect(() => {
         setRateDraft(String(prefs.fixedRate));
       }, [prefs.fixedRate]);
+      React.useEffect(() => {
+        setPriceDraft({ ...prefs.otherPricing });
+      }, [prefs.otherPricing]);
       React.useEffect(() => {
         if (!open) return undefined;
         const onPointerDown = (event) => {
@@ -1686,6 +1808,11 @@ window.__ModuleLoader__.load({
         const value = Number(rateDraft);
         if (Number.isFinite(value) && value > 0 && value <= 100) savePreferences({ fixedRate: value });
         else setRateDraft(String(prefs.fixedRate));
+      };
+      const commitPrice = (key) => {
+        const value = Number(priceDraft[key]);
+        if (Number.isFinite(value) && value > 0) savePreferences({ otherPricing: { ...prefs.otherPricing, [key]: value } });
+        else setPriceDraft({ ...prefs.otherPricing });
       };
       const toggleRow = (label, hint, value, key) => h('button', {
         type: 'button',
@@ -1730,6 +1857,26 @@ window.__ModuleLoader__.load({
               }),
               h('span', { className: 'dss-settings-rate-unit' }, 'CNY / USD'))) : null,
           toggleRow(t('settings.costDetail'), t('settings.costDetail.hint'), prefs.detailedCost, 'detailedCost'),
+          h('div', { className: 'dss-settings-subtitle' }, t('settings.otherPricing')),
+          h('div', { className: 'dss-settings-hint', style: { padding: '0 6px 4px' } }, t('settings.otherPricing.hint')),
+          h('div', { className: 'dss-settings-price-grid' },
+            [['input', t('legend.input')], ['cacheRead', t('legend.cacheRead')], ['cacheWrite', t('legend.cacheWrite')], ['output', t('legend.output')]].map(([key, label]) => h('label', { key, className: 'dss-settings-price-row' },
+              h('span', { className: 'dss-settings-price-label' }, label),
+              h('span', { className: 'dss-settings-rate-field' },
+                h('input', {
+                  type: 'number',
+                  min: '0',
+                  step: '0.01',
+                  value: priceDraft[key] ?? '',
+                  onChange: (event) => setPriceDraft((previous) => ({ ...previous, [key]: event.target.value })),
+                  onBlur: () => commitPrice(key),
+                  onKeyDown: (event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      commitPrice(key);
+                    }
+                  },
+                }))))),
           toggleRow(t('settings.composer'), null, prefs.showComposerCost, 'showComposerCost'),
           toggleRow(t('settings.turn'), null, prefs.showTurnCost, 'showTurnCost'),
           toggleRow(t('settings.rememberRange'), t('settings.rememberRange.hint'), prefs.rememberRange, 'rememberRange')) : null);
@@ -1963,7 +2110,7 @@ window.__ModuleLoader__.load({
             const response = await fetch(ROUTE, {
               method: 'POST',
               headers: { 'content-type': 'application/json', 'x-dsh-session-stats': REQUEST_MARKER },
-              body: JSON.stringify({ range, refresh: force === true }),
+              body: JSON.stringify({ range, refresh: force === true, otherPricing: prefs.otherPricing }),
               signal: controller.signal,
             });
             const value = await response.json().catch(() => null);
@@ -2003,7 +2150,7 @@ window.__ModuleLoader__.load({
           window.clearInterval(timer);
           clearFollowUp();
         };
-      }, [range, nonce]);
+      }, [range, nonce, prefs.otherPricing]);
 
       return h(PanelBody, {
         payload,

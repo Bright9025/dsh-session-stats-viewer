@@ -26,7 +26,7 @@ const recentEvents = [
     data: {
       turn: 1,
       step: 1,
-      message: { role: 'assistant', content: [], source: { kind: 'model', provider: 'deepseek', model: 'deepseek-chat' } },
+      message: { role: 'assistant', content: [], source: { kind: 'model', provider: 'deepseek', model: 'test-model' } },
       usage: { inputTokens: 1000, cacheReadTokens: 5000, cacheWriteTokens: 0, outputTokens: 500 },
       stream: [{ type: 'text-chunks', time0: recent + 2500, dt: [100, 200, 300], texts: ['a', 'b', 'c'] }],
     },
@@ -51,7 +51,7 @@ const oldEvents = [
     data: {
       turn: 1,
       step: 1,
-      message: { role: 'assistant', content: [], source: { kind: 'model', provider: 'deepseek', model: 'deepseek-chat' } },
+      message: { role: 'assistant', content: [], source: { kind: 'model', provider: 'deepseek', model: 'test-model' } },
       usage: { inputTokens: 100, cacheReadTokens: 200, cacheWriteTokens: 0, outputTokens: 50 },
     },
   },
@@ -146,4 +146,28 @@ test('costOf prices every token kind', () => {
   assert.equal(costOf({ input: 1000000, cacheRead: 0, cacheWrite: 0, output: 0 }, PRICING), 0.5);
   assert.equal(costOf({ input: 0, cacheRead: 1000000, cacheWrite: 0, output: 0 }, PRICING), 0.05);
   assert.equal(costOf({ input: 0, cacheRead: 0, cacheWrite: 0, output: 1000000 }, PRICING), 2);
+});
+
+test('buildView uses official DeepSeek off-peak prices for flash models', () => {
+  const sundayNoonBeijing = Date.UTC(2026, 0, 4, 4, 0, 0);
+  const events = [
+    { type: 'turn/start', seq: 1, time: sundayNoonBeijing, data: { turn: 1 } },
+    {
+      type: 'assistant/message',
+      seq: 2,
+      time: sundayNoonBeijing + 1000,
+      data: {
+        turn: 1,
+        step: 1,
+        message: { role: 'assistant', content: [], source: { kind: 'model', provider: 'deepseek', model: 'deepseek-v4-flash' } },
+        usage: { inputTokens: 1000000, cacheReadTokens: 1000000, cacheWriteTokens: 0, outputTokens: 1000000 },
+      },
+    },
+    { type: 'turn/end', seq: 3, time: sundayNoonBeijing + 2000, data: { turn: 1, reason: { kind: 'completed' } } },
+  ];
+  const fold = foldSession({ id: 'offpeak', createdAt: sundayNoonBeijing }, events, 'Off-peak');
+  const view = buildView({ sessions: [fold], total: 1, failed: 0, readAt: Date.now() }, 'all', PRICING);
+  assert.ok(Math.abs(view.totals.cost - 5.02) < 1e-12);
+  assert.equal(view.models[0].model, 'deepseek-v4-flash');
+  assert.ok(Math.abs(view.models[0].cost - 5.02) < 1e-12);
 });

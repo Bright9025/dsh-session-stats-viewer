@@ -95,6 +95,19 @@ export function apply(ctx, config) {
       return () => {};
     }
   }, 'session-stats: balance route');
+  ctx.effect(() => {
+    try {
+      return ctx.connection.fetch.register({
+        path: 'api/session-stats.model',
+        methods: ['POST'],
+        requestBody: 'buffered',
+        fetch: (request) => handleSessionModel(store, request),
+      });
+    } catch (error) {
+      ctx.logger?.warn?.(`session-stats: model route failed: ${String(error?.message ?? error)}`);
+      return () => {};
+    }
+  }, 'session-stats: model route');
 }
 
 /**
@@ -110,6 +123,96 @@ export function resolvePricing(config) {
     if (Number.isFinite(value) && value >= 0) pricing[key] = value;
   }
   return pricing;
+}
+
+/** Official DeepSeek CNY-per-million prices, peak and off-peak (2026-09). */
+const DEEPSEEK_PRICES = {
+  'deepseek-flash': {
+    offpeak: { hit: 0.02, miss: 1, output: 4 },
+    peak: { hit: 0.04, miss: 2, output: 8 },
+  },
+  'deepseek-v4-flash': {
+    offpeak: { hit: 0.02, miss: 1, output: 4 },
+    peak: { hit: 0.04, miss: 2, output: 8 },
+  },
+  'deepseek-v4-flash-vision-exp': {
+    offpeak: { hit: 0.02, miss: 1, output: 4 },
+    peak: { hit: 0.04, miss: 2, output: 8 },
+  },
+  'deepseek-v4-pro': {
+    offpeak: { hit: 0.15, miss: 4.5, output: 13.5 },
+    peak: { hit: 0.3, miss: 9, output: 27 },
+  },
+  '*': {
+    offpeak: { hit: 0.02, miss: 1, output: 4 },
+    peak: { hit: 0.04, miss: 2, output: 8 },
+  },
+};
+
+/** True for a DeepSeek model id. */
+function isDeepseek(model) {
+  return typeof model === 'string' && model.toLowerCase().startsWith('deepseek');
+}
+
+/** Resolve a model id to its DeepSeek family row. */
+function deepseekKey(model) {
+  if (typeof model !== 'string') return '*';
+  const id = model.toLowerCase();
+  if (DEEPSEEK_PRICES[id] !== undefined) return id;
+  if (!id.startsWith('deepseek')) return '*';
+  return id.includes('pro') ? 'deepseek-v4-pro' : 'deepseek-flash';
+}
+
+/** Beijing-time peak windows: weekdays 09:00-12:00 and 14:00-18:00. */
+function isPeakAt(atMs) {
+  const beijing = new Date(atMs + 8 * 3600 * 1000);
+  const day = beijing.getUTCDay();
+  const hour = beijing.getUTCHours();
+  return day !== 0 && day !== 6 && ((hour >= 9 && hour < 12) || (hour >= 14 && hour < 18));
+}
+
+/**
+ * Price table for one model at one instant.
+ * DeepSeek uses the official peak/off-peak table; every other model uses the
+ * configured fallback prices.
+ */
+function priceForModel(model, atMs, otherPricing) {
+  if (!isDeepseek(model)) {
+    return {
+      input: otherPricing.input,
+      cacheRead: otherPricing.cacheRead,
+      cacheWrite: otherPricing.cacheWrite,
+      output: otherPricing.output,
+      tier: 'flat',
+    };
+  }
+  const row = DEEPSEEK_PRICES[deepseekKey(model)];
+  const peak = isPeakAt(atMs);
+  const table = peak ? row.peak : row.offpeak;
+  return {
+    input: table.miss,
+    cacheRead: table.hit,
+    cacheWrite: table.hit,
+    output: table.output,
+    tier: peak ? 'peak' : 'offpeak',
+  };
+}
+
+/** Sanitize the other-model price override coming from the browser. */
+export function normalizeOtherPricing(source, fallback) {
+  const base = fallback !== null && typeof fallback === 'object' ? fallback : PRICE_DEFAULTS;
+  const result = {
+    input: Number(base.input),
+    cacheRead: Number(base.cacheRead),
+    cacheWrite: Number(base.cacheWrite),
+    output: Number(base.output),
+  };
+  if (source === null || typeof source !== 'object') return result;
+  for (const key of ['input', 'cacheRead', 'cacheWrite', 'output']) {
+    const value = Number(source[key]);
+    if (Number.isFinite(value) && value >= 0) result[key] = value;
+  }
+  return result;
 }
 
 const LIVE_RATE_URL = 'https://open.er-api.com/v6/latest/USD';
@@ -593,7 +696,7 @@ export function foldSession(header, events, knownTitle) {
  * @param {Map<string, string>} [workspaceByPath] - Workspace titles keyed by normalized directory.
  * @returns {object} JSON-safe view.
  */
-export function buildView(fold, rangeId, pricing, workspaceByPath = new Map()) {
+export function buildView(fold, rangeId, pricing, workspaceByPath = new Map(), otherPricing = pricing) {
   const definition = RANGES[rangeId] ?? RANGES['7d'];
   const now = Date.now();
   const points = [];
@@ -652,13 +755,15 @@ export function buildView(fold, rangeId, pricing, workspaceByPath = new Map()) {
   const startTs = points[0].ts;
   const sessions = [];
   const modelTotals = new Map();
-  const totals = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0, turns: 0, turnMs: 0, ttftSum: 0, ttftCount: 0, decodeMs: 0, decodeTokens: 0, toolCalls: 0, toolErrors: 0 };
+  const totals = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0, cost: 0, turns: 0, turnMs: 0, ttftSum: 0, ttftCount: 0, decodeMs: 0, decodeTokens: 0, toolCalls: 0, toolErrors: 0 };
 
   for (const session of fold.sessions) {
     const tokens = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 };
     const models = {};
+    const modelCosts = new Map();
     let activeMs = 0;
     let turns = 0;
+    let sessionCost = 0;
     for (const [hour, bucket] of session.buckets) {
       if (hour < startTs) continue;
       const index = indexOfHour(hour);
@@ -683,6 +788,10 @@ export function buildView(fold, rangeId, pricing, workspaceByPath = new Map()) {
         entry.cacheRead += usage.cacheRead;
         entry.cacheWrite += usage.cacheWrite;
         entry.output += usage.output;
+        const modelCost = costOf(usage, priceForModel(model, hour, otherPricing));
+        sessionCost += modelCost;
+        point.cost = (point.cost ?? 0) + modelCost;
+        modelCosts.set(model, (modelCosts.get(model) ?? 0) + modelCost);
       }
       for (const key of ['ttftSum', 'ttftCount', 'decodeMs', 'decodeTokens', 'toolCalls', 'toolErrors']) {
         totals[key] += bucket[key];
@@ -690,7 +799,7 @@ export function buildView(fold, rangeId, pricing, workspaceByPath = new Map()) {
     }
     const total = tokens.input + tokens.cacheRead + tokens.cacheWrite + tokens.output;
     if (total > 0 || session.createdAt >= startTs) {
-      const cost = costOf(tokens, pricing);
+      const cost = sessionCost;
       sessions.push({
         id: session.id,
         title: session.title,
@@ -708,13 +817,15 @@ export function buildView(fold, rangeId, pricing, workspaceByPath = new Map()) {
       for (const key of ['input', 'cacheRead', 'cacheWrite', 'output']) totals[key] += tokens[key];
       totals.turns += turns;
       totals.turnMs += activeMs;
+      totals.cost += sessionCost;
       for (const [model, usage] of Object.entries(models)) {
         let entry = modelTotals.get(model);
         if (entry === undefined) {
-          entry = { model, input: 0, cacheRead: 0, cacheWrite: 0, output: 0, sessions: new Set() };
+          entry = { model, input: 0, cacheRead: 0, cacheWrite: 0, output: 0, sessions: new Set(), cost: 0 };
           modelTotals.set(model, entry);
         }
         for (const key of ['input', 'cacheRead', 'cacheWrite', 'output']) entry[key] += usage[key];
+        entry.cost += modelCosts.get(model) ?? 0;
         entry.sessions.add(session.id);
       }
     }
@@ -722,7 +833,7 @@ export function buildView(fold, rangeId, pricing, workspaceByPath = new Map()) {
 
   for (const point of points) {
     point.total = point.input + point.cacheRead + point.cacheWrite + point.output;
-    point.cost = costOf(point, pricing);
+    point.cost = point.cost ?? 0;
     delete point.ttftSum;
     delete point.ttftCount;
     delete point.decodeMs;
@@ -734,13 +845,13 @@ export function buildView(fold, rangeId, pricing, workspaceByPath = new Map()) {
   }
 
   const totalTokens = totals.input + totals.cacheRead + totals.cacheWrite + totals.output;
-  const totalCost = costOf(totals, pricing);
+  const totalCost = totals.cost;
   const sessionCount = sessions.length;
   const cacheDenominator = totals.input + totals.cacheRead;
   const models = [...modelTotals.values()]
     .map((entry) => {
       const tokens = entry.input + entry.cacheRead + entry.cacheWrite + entry.output;
-      const cost = costOf(entry, pricing);
+      const cost = entry.cost;
       return {
         model: entry.model,
         tokens,
@@ -824,6 +935,7 @@ async function handleRequest(ctx, store, runtime, pricing, rateProvider, request
     body = null;
   }
   const range = typeof body?.range === 'string' && Object.prototype.hasOwnProperty.call(RANGES, body.range) ? body.range : '7d';
+  const otherPricing = normalizeOtherPricing(body?.otherPricing, pricing);
   if (body?.action === 'pricing') {
     const rate = await rateProvider.current();
     return new Response(JSON.stringify({ ok: true, prices: pricing, rate: rate.rate, rateSource: rate.source }), {
@@ -833,7 +945,7 @@ async function handleRequest(ctx, store, runtime, pricing, rateProvider, request
   }
   try {
     const result = await store.read({ force: body?.refresh === true });
-    const view = buildView(result.fold, range, pricing, workspaceTitleMap(ctx));
+    const view = buildView(result.fold, range, pricing, workspaceTitleMap(ctx), otherPricing);
     const rate = await rateProvider.current();
     return new Response(JSON.stringify({ ok: true, view, runtime: runtime.snapshot(), rate: rate.rate, rateSource: rate.source, stale: result.stale }), {
       status: 200,
@@ -860,6 +972,50 @@ function reply(status, error) {
 
 const BALANCE_CACHE_MS = 60 * 1000;
 let balanceCache = { at: 0, body: null };
+
+/**
+ * Resolve the most recently used model of one Session for the client cost
+ * popover. Chat nodes carry no model id; the fold buckets do.
+ * @param {object} store - Fold store.
+ * @param {Request} request - Buffered request with `{sessionId}`.
+ * @returns {Promise<Response>}
+ */
+async function handleSessionModel(store, request) {
+  let body = null;
+  try {
+    body = await request.json();
+  } catch {
+    body = null;
+  }
+  const sessionId = typeof body?.sessionId === 'string' ? body.sessionId : '';
+  if (sessionId.length === 0) return reply(400, { code: 'bad_request', message: '缺少 sessionId。' });
+  try {
+    const { fold } = await store.read({ force: false });
+    const session = fold.sessions.find((entry) => entry.id === sessionId);
+    let model = null;
+    let latestHour = -1;
+    let bestTokens = -1;
+    if (session !== undefined) {
+      for (const [hour, bucket] of session.buckets) {
+        for (const [id, usage] of Object.entries(bucket.models)) {
+          const total = usage.input + usage.cacheRead + usage.cacheWrite + usage.output;
+          if (total <= 0) continue;
+          if (hour > latestHour || (hour === latestHour && total > bestTokens)) {
+            latestHour = hour;
+            bestTokens = total;
+            model = id;
+          }
+        }
+      }
+    }
+    return new Response(JSON.stringify({ ok: true, model }), {
+      status: 200,
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    });
+  } catch (error) {
+    return reply(500, { code: 'model_failed', message: String(error?.message ?? error) });
+  }
+}
 
 /**
  * Serve the DeepSeek account balance; the API key never leaves the Host.

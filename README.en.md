@@ -22,6 +22,8 @@ A **DeepSeek Harness (DSH)** plugin that adds a **Session statistics** page to t
 
 - 📈 **Overview** – total tokens, estimated cost, session count, and cache hit rate for the last 24 hours / 7 / 14 / 30 days or all time.
 - 💰 **Readable average price** – automatically scales the unit across `1M / 10M / 100M / 1B tokens` so the number stays meaningful.
+- 🕐 **DeepSeek peak/off-peak and model-aware pricing** – Flash and Pro use the official peak/off-peak table (weekdays 09:00–12:00 and 14:00–18:00 Beijing time are peak), priced per hour and model; other vendors use configurable prices.
+- 🧾 **Cost detail display mode** – totals only by default; turn on "Cost breakdown" in settings to show unit price / usage / amount per token kind, the average price, and the peak/off-peak label.
 - 💱 **Default currency follows the language** – Chinese opens in CNY, every other language opens in USD; the USD rate is fetched once a day with a fixed fallback, and a manual switch is kept for the current visit.
 - 💳 **Account balance** – shows the DeepSeek account balance to the left of the time-range controls and follows the CNY/USD switch; the Host resolves `DEEPSEEK_API_KEY` through DSH credentials (or the environment) and calls the official balance endpoint, so the key never reaches the browser; shows `Balance —` when unavailable.
 - 🗓️ **Daily usage** – stacked bars for input miss, cache read, cache write, and output tokens; hover any bar for the full date and breakdown.
@@ -126,7 +128,7 @@ If the entry is missing, refresh the page first; restart DSH if it still does no
 
 ## ⚙️ Configuration
 
-Costs are **estimates**. Default prices (CNY per 1M tokens) live in `cordis.patch.yml`:
+Costs are **estimates**. DeepSeek models use the built-in official peak/off-peak prices (CNY per 1M tokens): Flash off-peak `0.02 / 1 / 4`, peak `0.04 / 2 / 8`; Pro off-peak `0.15 / 4.5 / 13.5`, peak `0.3 / 9 / 27` (cache read / cache miss / output; cache writes are billed at the cache-read price). Other vendors use the following prices, editable in settings; the Host also accepts the page's override:
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -144,6 +146,8 @@ requests automatically use `cnyPerUsd`; set `liveRate: false` to keep the exchan
 
 The gear button at the top right opens display settings:
 
+- **Cost breakdown**: off by default (total only); on shows unit price / usage / amount per token kind, average price, and the peak/off-peak label
+- **Other model prices**: input / cache-read / cache-write / output prices for non-DeepSeek models (CNY / 1M tokens)
 - **Live exchange rate**: turn it off to use the editable fixed rate below (CNY / USD)
 - **Composer cost**: show or hide the session-cost pill below the composer
 - **Turn cost**: show or hide the estimated cost in each turn's action row
