@@ -6,7 +6,7 @@
 
 为 **DeepSeek Harness（DSH）** 的 Web 侧边栏增加一个「会话统计」页：汇总全部会话的 Token 消耗、预估成本、缓存命中、每日用量、会话排行、对话性能与 DSH 运行时状态。
 
-[![DeepSeek Harness 0.2.2-rc.1](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2--rc.1-4f7cf7)](https://github.com/deepseek-ai/deepseek-harness)
+[![DeepSeek Harness 0.3.0-rc.2](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.2-4f7cf7)](https://github.com/deepseek-ai/deepseek-harness)
 [![npm](https://img.shields.io/npm/v/@bright9025/dsh-session-stats-viewer?logo=npm&color=cb3837)](https://www.npmjs.com/package/@bright9025/dsh-session-stats-viewer)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22b394.svg)](https://github.com/Bright9025/dsh-session-stats-viewer/blob/main/LICENSE)
 
@@ -72,6 +72,7 @@ dsh-session-stats-viewer/
 ### 环境要求
 
 - DeepSeek Harness（DSH）Desktop 或 Web GUI，且当前 profile 具备 Web 界面
+- 兼容 DSH `0.2.2-rc.5`–`0.2.x`，或 `0.3.0-rc.2` 及以上的 `0.3.x`（已在 `0.3.0-rc.2` 验证）
 - 无需额外服务或 API Key
 - 仅开发/测试需要 Node.js ≥ 20
 
