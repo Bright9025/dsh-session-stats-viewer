@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
     };
     const MIN_MIX_SHARE = 0.05;
     const MIN_RING_SHARE = 0.03;
-    const MIN_STACK_SHARE = 0.02;
+    const MIN_STACK_SHARE = 0.03;
 
     const PREF_KEY = 'dsh-session-stats-viewer.preferences';
     const RANGE_IDS = ['24h', '7d', '14d', '30d', 'all'];
@@ -1582,7 +1582,7 @@ window.__ModuleLoader__.load({
         ['cacheRead', t('legend.cacheRead'), CHART_COLORS.cacheRead],
         ['cacheWrite', t('legend.cacheWrite'), CHART_COLORS.cacheWrite],
         ['output', t('legend.output'), CHART_COLORS.output],
-      ];
+      ].sort((left, right) => (point[left[0]] ?? 0) - (point[right[0]] ?? 0));
       return h('div', { className: 'dss-tip', role: 'presentation', style: { left } },
         h('div', { className: 'dss-tip-title' }, formatPointTitle(point, bucket)),
         h('div', { className: 'dss-tip-total' }, `${formatTokens(point.total)} tokens`),
@@ -1643,7 +1643,7 @@ window.__ModuleLoader__.load({
               ['cacheWrite', CHART_COLORS.cacheWrite],
               ['output', CHART_COLORS.output],
             ];
-            const presentSegments = segments.filter(([key]) => point[key] > 0);
+            const presentSegments = segments.filter(([key]) => point[key] > 0).sort((left, right) => point[left[0]] - point[right[0]]);
             const remainingShare = Math.max(0, 1 - MIN_STACK_SHARE * presentSegments.length);
             const showLabel = index % labelEvery === 0 || index === series.length - 1;
             const labelClass = index === 0
@@ -1670,7 +1670,7 @@ window.__ModuleLoader__.load({
             ['cacheRead', t('legend.cacheRead'), CHART_COLORS.cacheRead],
             ['cacheWrite', t('legend.cacheWrite'), CHART_COLORS.cacheWrite],
             ['output', t('legend.output'), CHART_COLORS.output],
-          ].map(([key, label, color]) => h('span', { key, className: 'dss-legend-item' },
+          ].sort((left, right) => (view.totals[left[0]] ?? 0) - (view.totals[right[0]] ?? 0)).map(([key, label, color]) => h('span', { key, className: 'dss-legend-item' },
             h('span', { className: 'dss-swatch', style: { background: color } }), label))));
     }
 
