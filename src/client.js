@@ -1414,14 +1414,21 @@ window.__ModuleLoader__.load({
         h(PeriodIcon, { size: 12 }),
         h('span', null, t(periodKey)));
       const totalTokens = sections.reduce((sum, section) => sum + (Number.isFinite(section.tokens) ? section.tokens : 0), 0);
-      const mix = totalTokens > 0 ? h('div', { className: 'dss-cost-mix', role: 'img', 'aria-label': t('kpi.tokens') },
+      const mixParts = sections.filter((section) => section.tokens > 0).sort((left, right) => right.tokens - left.tokens);
+      const minShare = 0.05;
+      const remainingShare = Math.max(0, 1 - minShare * mixParts.length);
+      const mix = totalTokens > 0 && mixParts.length > 0 ? h('div', { className: 'dss-cost-mix', role: 'img', 'aria-label': t('kpi.tokens') },
         h('div', { className: 'dss-cost-mix-track' },
-          sections.filter((section) => section.tokens > 0).map((section) => h('span', {
-            key: section.key,
-            className: 'dss-cost-mix-seg',
-            title: `${section.label} ${section.usage} (${((section.tokens / totalTokens) * 100).toFixed(1)}%)`,
-            style: { flexGrow: section.tokens, background: section.color },
-          })))) : null;
+          mixParts.map((section) => {
+            const trueShare = section.tokens / totalTokens;
+            const visualShare = minShare + remainingShare * trueShare;
+            return h('span', {
+              key: section.key,
+              className: 'dss-cost-mix-seg',
+              title: `${section.label} ${section.usage} (${(trueShare * 100).toFixed(1)}%)`,
+              style: { flexGrow: visualShare, background: section.color },
+            });
+          }))) : null;
       if (!detailed) {
         return h('div', { className: 'dss-cost-dialog', role: 'dialog', 'aria-label': t('kpi.cost') },
           title,
