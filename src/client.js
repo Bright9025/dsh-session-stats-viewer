@@ -1582,7 +1582,7 @@ window.__ModuleLoader__.load({
         ['cacheRead', t('legend.cacheRead'), CHART_COLORS.cacheRead],
         ['cacheWrite', t('legend.cacheWrite'), CHART_COLORS.cacheWrite],
         ['output', t('legend.output'), CHART_COLORS.output],
-      ].sort((left, right) => (point[left[0]] ?? 0) - (point[right[0]] ?? 0));
+      ];
       return h('div', { className: 'dss-tip', role: 'presentation', style: { left } },
         h('div', { className: 'dss-tip-title' }, formatPointTitle(point, bucket)),
         h('div', { className: 'dss-tip-total' }, `${formatTokens(point.total)} tokens`),
@@ -1670,7 +1670,7 @@ window.__ModuleLoader__.load({
             ['cacheRead', t('legend.cacheRead'), CHART_COLORS.cacheRead],
             ['cacheWrite', t('legend.cacheWrite'), CHART_COLORS.cacheWrite],
             ['output', t('legend.output'), CHART_COLORS.output],
-          ].sort((left, right) => (view.totals[left[0]] ?? 0) - (view.totals[right[0]] ?? 0)).map(([key, label, color]) => h('span', { key, className: 'dss-legend-item' },
+          ].map(([key, label, color]) => h('span', { key, className: 'dss-legend-item' },
             h('span', { className: 'dss-swatch', style: { background: color } }), label))));
     }
 
