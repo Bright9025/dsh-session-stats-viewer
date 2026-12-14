@@ -915,9 +915,12 @@ window.__ModuleLoader__.load({
 .dss-settings-price-grid{display:flex;flex-direction:column;gap:3px;padding:2px 6px 6px}
 .dss-settings-price-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .dss-settings-price-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;line-height:16px;color:var(--dsw-alias-label-secondary)}
-.dss-switch{position:relative;flex:none;width:28px;height:16px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 26%,transparent);transition:background .15s ease}
-.dss-switch[data-on="true"]{background:#4f7cf7}
-.dss-switch-knob{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.28);transition:transform .15s ease}
+.dss-switch{position:relative;flex:none;width:28px;height:16px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 16%,transparent);transition:background .15s ease}
+.dss-switch[data-on="true"]{background:var(--dsw-alias-brand-primary)}
+.dss-switch-knob{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s ease}
+.dss-settings-panel[data-scheme="dark"] .dss-switch{background:color-mix(in srgb,var(--dsw-alias-label-primary) 26%,transparent)}
+.dss-settings-panel[data-scheme="dark"] .dss-switch[data-on="true"]{background:#4f7cf7}
+.dss-settings-panel[data-scheme="dark"] .dss-switch-knob{box-shadow:0 1px 2px rgba(0,0,0,.28)}
 .dss-switch[data-on="true"] .dss-switch-knob{transform:translateX(12px)}
 .dss-body{width:100%;max-width:1040px;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:1px 0 44px}
 .dss-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -1836,8 +1839,11 @@ window.__ModuleLoader__.load({
           : h('div', { style: { marginTop: 8 } }, rows));
     }
 
-    function SettingsButton({ t }) {
+    function SettingsButton({ t, useTheme }) {
       const prefs = usePreferences();
+      const colorScheme = typeof useTheme === 'function'
+        ? useTheme((snapshot) => (snapshot && snapshot.active && snapshot.active.colorScheme) || 'light')
+        : 'light';
       const [open, setOpen] = React.useState(false);
       const [rateDraft, setRateDraft] = React.useState(String(prefs.fixedRate));
       const [priceDraft, setPriceDraft] = React.useState(() => ({ ...prefs.otherPricing }));
@@ -1910,7 +1916,7 @@ window.__ModuleLoader__.load({
           'aria-expanded': open,
           onClick: () => setOpen((value) => !value),
         }, h(IconGear, { size: 15 })),
-        open ? h('div', { className: 'dss-settings-panel', role: 'dialog', 'aria-label': t('settings.title') },
+        open ? h('div', { className: 'dss-settings-panel', role: 'dialog', 'aria-label': t('settings.title'), 'data-scheme': colorScheme },
           h('div', { className: 'dss-settings-title' }, t('settings.title')),
           toggleRow(t('settings.balance'), null, prefs.showBalance, 'showBalance'),
           toggleRow(t('settings.liveRate'), null, prefs.liveRate, 'liveRate'),
@@ -2035,7 +2041,7 @@ window.__ModuleLoader__.load({
         h('span', { className: 'dss-balance-value' }, text));
     }
 
-    function PanelBody({ payload, range, currency, setRange, setCurrency, error, loading, retry, refreshing, openSession, t }) {
+    function PanelBody({ payload, range, currency, setRange, setCurrency, error, loading, retry, refreshing, openSession, useTheme, t }) {
       const prefs = usePreferences();
       const view = payload ? payload.view : null;
       const runtime = payload && payload.runtime ? payload.runtime : null;
@@ -2150,7 +2156,7 @@ window.__ModuleLoader__.load({
             h(Segmented, { ariaLabel: t('page.title'), options: rangeOptions, value: range, onChange: setRange }),
             h('span', { className: 'dss-sep', 'aria-hidden': 'true' }),
             h(Segmented, { ariaLabel: t('kpi.cost'), options: currencyOptions, value: currency, onChange: setCurrency }),
-            h(SettingsButton, { t }))),
+            h(SettingsButton, { t, useTheme }))),
         h('div', { className: 'dss-body' }, content));
     }
 
@@ -2159,7 +2165,7 @@ window.__ModuleLoader__.load({
     }
 
     function SessionStatsPage(props) {
-      const { t, openSession, localeService } = props;
+      const { t, openSession, localeService, useTheme } = props;
       const prefs = usePreferences();
       const readActiveLocale = () => {
         if (localeService === null || typeof localeService !== 'object' || typeof localeService.getSnapshot !== 'function') return 'zh';
@@ -2270,6 +2276,7 @@ window.__ModuleLoader__.load({
         retry: () => setNonce((value) => value + 1),
         refreshing,
         openSession,
+        useTheme,
         t,
       });
     }
