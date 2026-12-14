@@ -13,6 +13,7 @@ window.__ModuleLoader__.load({
       cacheWrite: '#f0a63a',
       output: '#8b7cf6',
     };
+    const MIN_MIX_SHARE = 0.05;
 
     const PREF_KEY = 'dsh-session-stats-viewer.preferences';
     const RANGE_IDS = ['24h', '7d', '14d', '30d', 'all'];
@@ -1415,7 +1416,7 @@ window.__ModuleLoader__.load({
         h('span', null, t(periodKey)));
       const totalTokens = sections.reduce((sum, section) => sum + (Number.isFinite(section.tokens) ? section.tokens : 0), 0);
       const mixParts = sections.filter((section) => section.tokens > 0).sort((left, right) => left.tokens - right.tokens);
-      const minShare = 0.05;
+      const minShare = MIN_MIX_SHARE;
       const remainingShare = Math.max(0, 1 - minShare * mixParts.length);
       const mix = totalTokens > 0 && mixParts.length > 0 ? h('div', { className: 'dss-cost-mix', role: 'img', 'aria-label': t('kpi.tokens') },
         h('div', { className: 'dss-cost-mix-track' },
@@ -1672,15 +1673,20 @@ window.__ModuleLoader__.load({
         ['cacheRead', t('legend.cacheRead'), CHART_COLORS.cacheRead],
         ['cacheWrite', t('legend.cacheWrite'), CHART_COLORS.cacheWrite],
         ['output', t('legend.output'), CHART_COLORS.output],
-      ];
+      ].sort((left, right) => totals[left[0]] - totals[right[0]]);
+      const nonZeroParts = parts.filter(([key]) => totals[key] > 0);
+      const remainingShare = Math.max(0, 1 - MIN_MIX_SHARE * nonZeroParts.length);
       let offset = 0;
       const arcs = [];
-      for (const [key, , color] of parts) {
-        const share = total > 0 ? totals[key] / total : 0;
-        const length = share * circumference;
-        if (length > 0.01) {
-          arcs.push({ key, color, length, offset });
-          offset += length;
+      if (total > 0) {
+        for (const [key, , color] of nonZeroParts) {
+          const trueShare = totals[key] / total;
+          const visualShare = MIN_MIX_SHARE + remainingShare * trueShare;
+          const length = visualShare * circumference;
+          if (length > 0.01) {
+            arcs.push({ key, color, length, offset });
+            offset += length;
+          }
         }
       }
       return h('div', { className: 'dss-donut-wrap' },
