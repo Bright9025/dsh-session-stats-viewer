@@ -1414,7 +1414,7 @@ window.__ModuleLoader__.load({
         h(PeriodIcon, { size: 12 }),
         h('span', null, t(periodKey)));
       const totalTokens = sections.reduce((sum, section) => sum + (Number.isFinite(section.tokens) ? section.tokens : 0), 0);
-      const mixParts = sections.filter((section) => section.tokens > 0).sort((left, right) => right.tokens - left.tokens);
+      const mixParts = sections.filter((section) => section.tokens > 0).sort((left, right) => left.tokens - right.tokens);
       const minShare = 0.05;
       const remainingShare = Math.max(0, 1 - minShare * mixParts.length);
       const mix = totalTokens > 0 && mixParts.length > 0 ? h('div', { className: 'dss-cost-mix', role: 'img', 'aria-label': t('kpi.tokens') },
