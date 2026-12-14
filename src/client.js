@@ -15,6 +15,7 @@ window.__ModuleLoader__.load({
     };
     const MIN_MIX_SHARE = 0.05;
     const MIN_RING_SHARE = 0.03;
+    const MIN_STACK_SHARE = 0.02;
 
     const PREF_KEY = 'dsh-session-stats-viewer.preferences';
     const RANGE_IDS = ['24h', '7d', '14d', '30d', 'all'];
@@ -962,7 +963,7 @@ window.__ModuleLoader__.load({
 .dss-bar-label-first{text-align:left}
 .dss-bar-label-last{text-align:right}
 .dss-bar-col:hover .dss-bar-stack{filter:brightness(1.06)}
-.dss-tip{position:absolute;z-index:5;top:0;transform:translateX(-50%);min-width:132px;max-width:220px;padding:9px 11px;border-radius:9px;background:var(--dsw-alias-bg-overlay);box-shadow:0 6px 20px rgba(0,0,0,.16);border:.5px solid var(--dsw-alias-border-l1);pointer-events:none}
+.dss-tip{position:absolute;z-index:5;top:0;box-sizing:border-box;width:190px;max-width:calc(100% - 8px);padding:9px 11px;border-radius:9px;background:var(--dsw-alias-bg-overlay);box-shadow:0 6px 20px rgba(0,0,0,.16);border:.5px solid var(--dsw-alias-border-l1);pointer-events:none}
 .dss-tip-title{font-size:11px;color:var(--dsw-alias-label-secondary);margin-bottom:4px}
 .dss-tip-total{font-size:13px;font-weight:600;margin-bottom:5px}
 .dss-tip-row{display:flex;align-items:center;gap:6px;font-size:11px;line-height:16px;white-space:nowrap}
@@ -1597,15 +1598,13 @@ window.__ModuleLoader__.load({
     function DailyChart({ view, t, money, symbol }) {
       const series = Array.isArray(view.series) ? view.series : [];
       const [hover, setHover] = React.useState(-1);
+      const [tipLeft, setTipLeft] = React.useState(0);
       const barsRef = React.useRef(null);
       const count = Math.max(series.length, 1);
       const max = Math.max(1, ...series.map((point) => point.total));
       const active = hover >= 0 && hover < series.length ? series[hover] : null;
       const labelEvery = Math.max(1, Math.ceil(count / 7));
       const gap = count > 120 ? 1 : count > 90 ? 2 : count > 45 ? 3 : count > 24 ? 4 : 0;
-      const left = active === null
-        ? '50%'
-        : `clamp(80px, ${(((hover + 0.5) / count) * 100).toFixed(2)}%, calc(100% - 80px))`;
       const handleMove = (event) => {
         const node = barsRef.current;
         if (node === null) return;
@@ -1614,6 +1613,19 @@ window.__ModuleLoader__.load({
         const ratio = (event.clientX - rect.left) / rect.width;
         const index = Math.min(series.length - 1, Math.max(0, Math.floor(ratio * series.length)));
         setHover(index);
+        const column = node.children[index];
+        if (column === undefined) return;
+        const columnRect = column.getBoundingClientRect();
+        const tipWidth = Math.min(190, Math.max(80, rect.width - 8));
+        const edgeGap = 8;
+        const leftSpace = columnRect.left - rect.left - edgeGap;
+        const rightSpace = rect.right - columnRect.right - edgeGap;
+        let nextLeft;
+        if (rightSpace >= tipWidth) nextLeft = columnRect.right - rect.left + edgeGap;
+        else if (leftSpace >= tipWidth) nextLeft = columnRect.left - rect.left - tipWidth - edgeGap;
+        else if (rightSpace >= leftSpace) nextLeft = columnRect.right - rect.left + edgeGap;
+        else nextLeft = columnRect.left - rect.left - tipWidth - edgeGap;
+        setTipLeft(Math.max(0, Math.min(rect.width - tipWidth, nextLeft)));
       };
       return h('div', null,
         h('div', {
@@ -1631,6 +1643,8 @@ window.__ModuleLoader__.load({
               ['cacheWrite', CHART_COLORS.cacheWrite],
               ['output', CHART_COLORS.output],
             ];
+            const presentSegments = segments.filter(([key]) => point[key] > 0);
+            const remainingShare = Math.max(0, 1 - MIN_STACK_SHARE * presentSegments.length);
             const showLabel = index % labelEvery === 0 || index === series.length - 1;
             const labelClass = index === 0
               ? 'dss-bar-label dss-bar-label-first'
@@ -1643,14 +1657,13 @@ window.__ModuleLoader__.load({
             },
               h('div', { className: 'dss-bar-track' },
                 h('div', { className: 'dss-bar-stack', style: { height: `${Math.max(heightPercent, point.total > 0 ? 2 : 0)}%` } },
-                  segments.map(([key, color]) => {
-                    const share = point.total > 0 ? (point[key] / point.total) * 100 : 0;
-                    if (share <= 0) return null;
-                    return h('div', { key, className: 'dss-bar-seg', style: { height: `${share}%`, background: color } });
+                  presentSegments.map(([key, color]) => {
+                    const visualShare = point.total > 0 ? MIN_STACK_SHARE + remainingShare * (point[key] / point.total) : 0;
+                    return h('div', { key, className: 'dss-bar-seg', style: { height: `${visualShare * 100}%`, background: color } });
                   }))),
               h('div', { className: labelClass }, showLabel ? point.label : ''));
           }),
-          active !== null ? h(BarTooltip, { point: active, t, left, bucket: view.bucket, money, symbol }) : null),
+          active !== null ? h(BarTooltip, { point: active, t, left: tipLeft, bucket: view.bucket, money, symbol }) : null),
         h('div', { className: 'dss-legend' },
           [
             ['input', t('legend.input'), CHART_COLORS.input],
