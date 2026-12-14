@@ -876,18 +876,18 @@ window.__ModuleLoader__.load({
 .dss-icon-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
 .dss-settings-wrap{position:relative;display:inline-flex}
 .dss-settings-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:25;box-sizing:border-box;width:236px;padding:8px;border:0;border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);max-height:calc(100vh - 80px);overflow-y:auto}
-.dss-settings-title{padding:4px 6px 6px;font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary);font-weight:600}
+.dss-settings-title{padding:4px 6px 6px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);font-weight:600}
 .dss-settings-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:7px 6px;border:none;border-radius:7px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .dss-settings-row:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent)}
 .dss-settings-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
-.dss-settings-label{font-size:12px;line-height:17px;color:var(--dsw-alias-label-primary)}
-.dss-settings-hint{font-size:10.5px;line-height:14px;color:var(--dsw-alias-label-secondary)}
+.dss-settings-label{font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary)}
+.dss-settings-hint{font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary)}
 .dss-settings-rate{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 8px}
 .dss-settings-rate-field{display:inline-flex;align-items:center;gap:5px}
-.dss-settings-rate-field input{box-sizing:border-box;width:64px;height:24px;padding:0 6px;border:.5px solid var(--dsw-alias-border-l2);border-radius:6px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:11.5px;text-align:right;font-variant-numeric:tabular-nums;outline:none}
+.dss-settings-rate-field input{box-sizing:border-box;width:64px;height:24px;padding:0 6px;border:.5px solid var(--dsw-alias-border-l2);border-radius:6px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;text-align:right;font-variant-numeric:tabular-nums;outline:none}
 .dss-settings-rate-field input:focus{border-color:var(--dsw-alias-brand-primary)}
-.dss-settings-rate-unit{font-size:10px;line-height:14px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
-.dss-settings-subtitle{margin:9px 6px 2px;font-size:11px;line-height:16px;font-weight:500;color:var(--dsw-alias-label-primary)}
+.dss-settings-rate-unit{font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
+.dss-settings-subtitle{margin:9px 6px 2px;font-size:12px;line-height:18px;font-weight:500;color:var(--dsw-alias-label-primary)}
 .dss-settings-section-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:7px;padding:6px;border:none;border-radius:6px;background:transparent;color:inherit;font:inherit;cursor:pointer}
 .dss-settings-section-toggle:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .dss-settings-section-toggle .dss-settings-subtitle{margin:0}
@@ -914,7 +914,7 @@ window.__ModuleLoader__.load({
 .dss-settings-section-body{padding-top:2px}
 .dss-settings-price-grid{display:flex;flex-direction:column;gap:3px;padding:2px 6px 6px}
 .dss-settings-price-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
-.dss-settings-price-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;line-height:16px;color:var(--dsw-alias-label-secondary)}
+.dss-settings-price-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}
 .dss-switch{position:relative;flex:none;width:28px;height:16px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 16%,transparent);transition:background .15s ease}
 .dss-switch[data-on="true"]{background:var(--dsw-alias-brand-primary)}
 .dss-switch-knob{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s ease}
