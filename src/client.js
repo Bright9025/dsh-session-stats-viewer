@@ -855,15 +855,19 @@ window.__ModuleLoader__.load({
 .dss-cost-dialog-sub{margin-top:2px;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px;text-align:right}
 .dss-cost-dialog-rule{border-top:.5px solid var(--dsw-alias-border-l2);margin-bottom:10px}
 .dss-cost-dialog-rows{display:grid;grid-template-columns:minmax(76px,auto) minmax(0,1fr);gap:5px 16px;margin:0;color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:18px}
-.dss-cost-dialog-rows dt{min-width:0}
+.dss-cost-dialog-rows dt{display:flex;align-items:center;min-width:0}
 .dss-cost-dialog-rows dd{min-width:0;margin:0;text-align:right;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
 .dss-cost-average{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:2px 0 8px;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px}
 .dss-cost-average span:last-child{text-align:right;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}
 .dss-cost-section{margin-top:8px}
-.dss-cost-section-title{color:var(--dsw-alias-label-primary);font-size:12px;line-height:18px;font-weight:500}
+.dss-cost-section-title{display:flex;align-items:center;color:var(--dsw-alias-label-primary);font-size:12px;line-height:18px;font-weight:500}
+.dss-cost-dot{display:inline-block;flex:none;width:7px;height:7px;margin-right:6px;border-radius:2px}
 .dss-cost-section-rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;margin:2px 0 0;color:var(--dsw-alias-label-tertiary);font-size:11.5px;line-height:17px}
 .dss-cost-section-rows dt{margin:0}
 .dss-cost-section-rows dd{margin:0;text-align:right;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.dss-cost-mix{margin-top:10px}
+.dss-cost-mix-track{display:flex;gap:2px;height:7px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--dsw-alias-label-primary) 12%,transparent)}
+.dss-cost-mix-seg{flex:1 1 0;min-width:0;height:100%;border-radius:2px}
 .dss-cost-period{display:flex;align-items:center;gap:5px;margin-top:10px;padding-top:8px;border-top:.5px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px}
 .dss-action-cost-anchor{position:relative;display:inline-flex;align-items:center;order:1}
 [data-clock="end"]:has(.dss-action-cost-anchor) > span:last-child{order:2}
@@ -1379,17 +1383,20 @@ window.__ModuleLoader__.load({
       const cacheWrite = countOf(usage.cacheWriteTokens) + countOf(usage.cacheWrite);
       const output = countOf(usage.outputTokens) + countOf(usage.output);
       const convert = (value) => (currency === 'usd' ? value / rate : value);
-      const section = (label, tokens, price) => ({
+      const section = (key, label, tokens, price) => ({
+        key,
         label,
+        tokens,
+        color: CHART_COLORS[key],
         unitPrice: t('cost.perMillion', { price: `${symbol}${formatUnitPrice(convert(price))}` }),
         usage: formatExactTokens(tokens),
         amount: `${symbol}${formatPreciseCost(convert((tokens * price) / 1000000))}`,
       });
       return [
-        section(t('legend.input'), input, prices.input),
-        section(t('legend.cacheRead'), cacheRead, prices.cacheRead),
-        section(t('legend.cacheWrite'), cacheWrite, prices.cacheWrite),
-        section(t('legend.output'), output, prices.output),
+        section('input', t('legend.input'), input, prices.input),
+        section('cacheRead', t('legend.cacheRead'), cacheRead, prices.cacheRead),
+        section('cacheWrite', t('legend.cacheWrite'), cacheWrite, prices.cacheWrite),
+        section('output', t('legend.output'), output, prices.output),
       ];
     }
 
@@ -1406,6 +1413,15 @@ window.__ModuleLoader__.load({
       const periodRow = h('div', { className: 'dss-cost-period' },
         h(PeriodIcon, { size: 12 }),
         h('span', null, t(periodKey)));
+      const totalTokens = sections.reduce((sum, section) => sum + (Number.isFinite(section.tokens) ? section.tokens : 0), 0);
+      const mix = totalTokens > 0 ? h('div', { className: 'dss-cost-mix', role: 'img', 'aria-label': t('kpi.tokens') },
+        h('div', { className: 'dss-cost-mix-track' },
+          sections.filter((section) => section.tokens > 0).map((section) => h('span', {
+            key: section.key,
+            className: 'dss-cost-mix-seg',
+            title: `${section.label} ${section.usage} (${((section.tokens / totalTokens) * 100).toFixed(1)}%)`,
+            style: { flexGrow: section.tokens, background: section.color },
+          })))) : null;
       if (!detailed) {
         return h('div', { className: 'dss-cost-dialog', role: 'dialog', 'aria-label': t('kpi.cost') },
           title,
@@ -1413,8 +1429,9 @@ window.__ModuleLoader__.load({
           average,
           h('dl', { className: 'dss-cost-dialog-rows' },
             sections.map((section, index) => h(React.Fragment, { key: index },
-              h('dt', null, section.label),
+              h('dt', null, h('span', { className: 'dss-cost-dot', style: { background: section.color } }), section.label),
               h('dd', null, section.amount)))),
+          mix,
           periodRow);
       }
       return h('div', { className: 'dss-cost-dialog', role: 'dialog', 'aria-label': t('kpi.cost') },
@@ -1422,11 +1439,12 @@ window.__ModuleLoader__.load({
         rule,
         average,
         sections.map((section, index) => h('div', { key: index, className: 'dss-cost-section' },
-          h('div', { className: 'dss-cost-section-title' }, section.label),
+          h('div', { className: 'dss-cost-section-title' }, h('span', { className: 'dss-cost-dot', style: { background: section.color } }), section.label),
           h('dl', { className: 'dss-cost-section-rows' },
             h('dt', null, t('cost.unitPrice')), h('dd', null, section.unitPrice),
             h('dt', null, t('cost.usage')), h('dd', null, section.usage),
             h('dt', null, t('cost.amount')), h('dd', null, section.amount)))),
+        mix,
         periodRow);
     }
 
