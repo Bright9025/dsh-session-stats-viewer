@@ -14,6 +14,7 @@ window.__ModuleLoader__.load({
       output: '#8b7cf6',
     };
     const MIN_MIX_SHARE = 0.05;
+    const MIN_RING_SHARE = 0.03;
 
     const PREF_KEY = 'dsh-session-stats-viewer.preferences';
     const RANGE_IDS = ['24h', '7d', '14d', '30d', 'all'];
@@ -1675,13 +1676,13 @@ window.__ModuleLoader__.load({
         ['output', t('legend.output'), CHART_COLORS.output],
       ].sort((left, right) => totals[left[0]] - totals[right[0]]);
       const nonZeroParts = parts.filter(([key]) => totals[key] > 0);
-      const remainingShare = Math.max(0, 1 - MIN_MIX_SHARE * nonZeroParts.length);
+      const remainingShare = Math.max(0, 1 - MIN_RING_SHARE * nonZeroParts.length);
       let offset = 0;
       const arcs = [];
       if (total > 0) {
         for (const [key, , color] of nonZeroParts) {
           const trueShare = totals[key] / total;
-          const visualShare = MIN_MIX_SHARE + remainingShare * trueShare;
+          const visualShare = MIN_RING_SHARE + remainingShare * trueShare;
           const length = visualShare * circumference;
           if (length > 0.01) {
             arcs.push({ key, color, length, offset });
