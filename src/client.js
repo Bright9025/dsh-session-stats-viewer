@@ -1687,8 +1687,8 @@ window.__ModuleLoader__.load({
         ['cacheRead', t('legend.cacheRead'), CHART_COLORS.cacheRead],
         ['cacheWrite', t('legend.cacheWrite'), CHART_COLORS.cacheWrite],
         ['output', t('legend.output'), CHART_COLORS.output],
-      ].sort((left, right) => totals[left[0]] - totals[right[0]]);
-      const nonZeroParts = parts.filter(([key]) => totals[key] > 0);
+      ];
+      const nonZeroParts = [...parts].sort((left, right) => totals[left[0]] - totals[right[0]]).filter(([key]) => totals[key] > 0);
       const remainingShare = Math.max(0, 1 - MIN_RING_SHARE * nonZeroParts.length);
       let offset = 0;
       const arcs = [];
