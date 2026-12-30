@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildView, costOf, foldSession, normalizePath } from '../src/index.js';
+import { buildView, costOf, foldSession, normalizePath, workspaceTitleMap } from '../src/index.js';
 
 const PRICING = {
   input: 0.5,
@@ -146,6 +146,25 @@ test('costOf prices every token kind', () => {
   assert.equal(costOf({ input: 1000000, cacheRead: 0, cacheWrite: 0, output: 0 }, PRICING), 0.5);
   assert.equal(costOf({ input: 0, cacheRead: 1000000, cacheWrite: 0, output: 0 }, PRICING), 0.05);
   assert.equal(costOf({ input: 0, cacheRead: 0, cacheWrite: 0, output: 1000000 }, PRICING), 2);
+});
+
+test('workspaceTitleMap reads default environment directories and legacy paths', () => {
+  const registry = {
+    list: () => [
+      { title: 'New workspace', defaultEnvironmentId: 'env-1' },
+      { title: 'Legacy workspace', path: 'D:\\work\\legacy' },
+    ],
+    environments: {
+      mainDirectory(id) {
+        if (id === 'env-1') return 'D:\\work\\new';
+        throw new Error('missing environment');
+      },
+    },
+  };
+  const ctx = { get: (name) => (name === 'workspaceRegistry' ? registry : undefined) };
+  const map = workspaceTitleMap(ctx);
+  assert.equal(map.get(normalizePath('D:\\work\\new')), 'New workspace');
+  assert.equal(map.get(normalizePath('D:\\work\\legacy')), 'Legacy workspace');
 });
 
 test('buildView uses official DeepSeek off-peak prices for flash models', () => {

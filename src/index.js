@@ -52,7 +52,7 @@ export const RANGES = {
   all: { bucket: 'day', points: null },
 };
 
-export const inject = ['connection', 'sessionPersistence', 'sessionQuery', 'timer', 'credentials'];
+export const inject = ['connection', 'sessionPersistence', 'sessionQuery', 'credentials'];
 
 /**
  * Mount the read-only statistics route and its runtime sampler.
@@ -69,9 +69,12 @@ export function apply(ctx, config) {
   store.load();
 
   ctx.effect(() => runtime.start(ctx), 'session-stats: runtime sampler');
-  ctx.effect(() => ctx.timeout(() => {
-    store.refresh().catch(() => undefined);
-  }, 1500), 'session-stats: warm fold');
+  ctx.effect(() => {
+    const timer = setTimeout(() => {
+      store.refresh().catch(() => undefined);
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, 'session-stats: warm fold');
   ctx.effect(
     () =>
       ctx.connection.fetch.register({
@@ -497,15 +500,25 @@ function disposeObservation(observation) {
  * @param {object} ctx - Host context.
  * @returns {Map<string, string>}
  */
-function workspaceTitleMap(ctx) {
+export function workspaceTitleMap(ctx) {
   const map = new Map();
   try {
     const registry = ctx.get('workspaceRegistry');
     const list = registry && typeof registry.list === 'function' ? registry.list() : [];
     for (const workspace of list) {
       if (workspace === null || typeof workspace !== 'object') continue;
-      if (typeof workspace.path !== 'string' || typeof workspace.title !== 'string') continue;
-      map.set(normalizePath(workspace.path), workspace.title);
+      let directory = null;
+      if (workspace.defaultEnvironmentId && registry.environments && typeof registry.environments.mainDirectory === 'function') {
+        try {
+          const resolved = registry.environments.mainDirectory(workspace.defaultEnvironmentId);
+          if (typeof resolved === 'string') directory = resolved;
+        } catch {
+          /* Fall back to the pre-0.4 workspace path below. */
+        }
+      }
+      if (typeof directory !== 'string' && typeof workspace.path === 'string') directory = workspace.path;
+      if (typeof directory !== 'string' || typeof workspace.title !== 'string') continue;
+      map.set(normalizePath(directory), workspace.title);
     }
   } catch {
     /* A missing registry only removes the workspace label. */
@@ -1134,9 +1147,9 @@ function createRuntimeSampler() {
       state.lastCpu = process.cpuUsage();
       state.lastWall = Date.now();
       state.lastTimes = cpuTimes();
-      const disposer = ctx.interval(sample, SAMPLE_MS);
+      const timer = setInterval(sample, SAMPLE_MS);
       return () => {
-        if (typeof disposer === 'function') disposer();
+        clearInterval(timer);
         if (state.histogram !== null) {
           state.histogram.disable();
           state.histogram = null;
