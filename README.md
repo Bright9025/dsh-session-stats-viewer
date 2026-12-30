@@ -167,7 +167,7 @@ git clone https://github.com/Bright9025/dsh-session-stats-viewer.git
 - **每轮成本**：显示 / 隐藏每轮消息操作行里的预估成本
 - **记住时间范围**：下次打开沿用上次选择（例如这次近 14 天，下次仍是近 14 天）
 
-这些偏好保存在浏览器 `localStorage`，只影响当前浏览器；Host 的 `pricing.liveRate` 控制是否允许拉取实时汇率。
+这些偏好保存在浏览器 `localStorage`，只影响当前浏览器；Host 的 `pricing.liveRate` 控制是否允许拉取实时汇率。同一组显示设置也会出现在 DSH 插件页的「会话统计 → 设置」配置区域，两处修改即时同步。
 
 ### 账户余额
 

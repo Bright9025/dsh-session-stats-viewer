@@ -155,7 +155,7 @@ The gear button at the top right opens display settings:
 - **Remember time range**: reopen with the last range (for example, keep 14 days)
 
 Preferences live in the browser's `localStorage` and affect only this browser; the Host's
-`pricing.liveRate` controls whether a live rate may be fetched.
+`pricing.liveRate` controls whether a live rate may be fetched. The same display settings also appear in the Session statistics → Settings area of the DSH Plugins view, and changes stay in sync.
 
 ### Account balance
 

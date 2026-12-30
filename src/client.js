@@ -883,6 +883,8 @@ window.__ModuleLoader__.load({
 .dss-icon-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
 .dss-settings-wrap{position:relative;display:inline-flex}
 .dss-settings-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:25;box-sizing:border-box;width:236px;padding:8px;border:0;border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);max-height:calc(100vh - 80px);overflow-y:auto}
+.dss-settings-panel-inline{position:static;right:auto;top:auto;z-index:auto;width:100%;max-width:420px;max-height:none;overflow:visible;padding:0;border-radius:0;background:transparent;backdrop-filter:none;box-shadow:none}
+.dss-bundle-settings{width:100%;max-width:420px}
 .dss-settings-title{padding:4px 6px 6px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);font-weight:600}
 .dss-settings-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:7px 6px;border:none;border-radius:7px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .dss-settings-row:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent)}
@@ -1884,39 +1886,21 @@ window.__ModuleLoader__.load({
           : h('div', { style: { marginTop: 8 } }, rows));
     }
 
-    function SettingsButton({ t, useTheme }) {
+    function SettingsPanel({ t, useTheme, inline = false }) {
       const prefs = usePreferences();
       const colorScheme = typeof useTheme === 'function'
         ? useTheme((snapshot) => (snapshot && snapshot.active && snapshot.active.colorScheme) || 'light')
         : 'light';
-      const [open, setOpen] = React.useState(false);
       const [rateDraft, setRateDraft] = React.useState(String(prefs.fixedRate));
       const [priceDraft, setPriceDraft] = React.useState(() => ({ ...prefs.otherPricing }));
       const [pricesOpen, setPricesOpen] = React.useState(false);
       const [hintOpen, setHintOpen] = React.useState(null);
-      const rootRef = React.useRef(null);
       React.useEffect(() => {
         setRateDraft(String(prefs.fixedRate));
       }, [prefs.fixedRate]);
       React.useEffect(() => {
         setPriceDraft({ ...prefs.otherPricing });
       }, [prefs.otherPricing]);
-      React.useEffect(() => {
-        if (!open) return undefined;
-        const onPointerDown = (event) => {
-          if (rootRef.current !== null && rootRef.current.contains(event.target)) return;
-          setOpen(false);
-        };
-        const onKeyDown = (event) => {
-          if (event.key === 'Escape') setOpen(false);
-        };
-        document.addEventListener('pointerdown', onPointerDown);
-        document.addEventListener('keydown', onKeyDown);
-        return () => {
-          document.removeEventListener('pointerdown', onPointerDown);
-          document.removeEventListener('keydown', onKeyDown);
-        };
-      }, [open]);
       const commitRate = () => {
         const value = Number(rateDraft);
         if (Number.isFinite(value) && value > 0 && value <= 100) savePreferences({ fixedRate: value });
@@ -1952,17 +1936,13 @@ window.__ModuleLoader__.load({
             onClick: () => savePreferences({ [key]: !value }),
           }, h('span', { className: 'dss-switch', 'data-on': value }, h('span', { className: 'dss-switch-knob' })))),
         hint !== null && hintOpen === key ? h('div', { className: 'dss-settings-hint dss-settings-hint-inline' }, hint) : null);
-      return h('div', { className: 'dss-settings-wrap', ref: rootRef },
-        h('button', {
-          type: 'button',
-          className: 'dss-icon-btn',
-          'aria-label': t('settings.title'),
-          'aria-haspopup': 'dialog',
-          'aria-expanded': open,
-          onClick: () => setOpen((value) => !value),
-        }, h(IconGear, { size: 15 })),
-        open ? h('div', { className: 'dss-settings-panel', role: 'dialog', 'aria-label': t('settings.title'), 'data-scheme': colorScheme },
-          h('div', { className: 'dss-settings-title' }, t('settings.title')),
+      return h('div', {
+        className: inline ? 'dss-settings-panel dss-settings-panel-inline' : 'dss-settings-panel',
+        role: inline ? undefined : 'dialog',
+        'aria-label': t('settings.title'),
+        'data-scheme': colorScheme,
+      },
+        h('div', { className: 'dss-settings-title' }, t('settings.title')),
           toggleRow(t('settings.balance'), null, prefs.showBalance, 'showBalance'),
           toggleRow(t('settings.liveRate'), null, prefs.liveRate, 'liveRate'),
           !prefs.liveRate ? h('div', { className: 'dss-settings-rate' },
@@ -2030,7 +2010,45 @@ window.__ModuleLoader__.load({
                   })))))) : null,
           toggleRow(t('settings.composer'), null, prefs.showComposerCost, 'showComposerCost'),
           toggleRow(t('settings.turn'), null, prefs.showTurnCost, 'showTurnCost'),
-          toggleRow(t('settings.rememberRange'), t('settings.rememberRange.hint'), prefs.rememberRange, 'rememberRange')) : null);
+          toggleRow(t('settings.rememberRange'), t('settings.rememberRange.hint'), prefs.rememberRange, 'rememberRange'));
+    }
+
+    function SettingsButton({ t, useTheme }) {
+      const [open, setOpen] = React.useState(false);
+      const rootRef = React.useRef(null);
+      React.useEffect(() => {
+        if (!open) return undefined;
+        const onPointerDown = (event) => {
+          if (rootRef.current !== null && rootRef.current.contains(event.target)) return;
+          setOpen(false);
+        };
+        const onKeyDown = (event) => {
+          if (event.key === 'Escape') setOpen(false);
+        };
+        document.addEventListener('pointerdown', onPointerDown);
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+          document.removeEventListener('pointerdown', onPointerDown);
+          document.removeEventListener('keydown', onKeyDown);
+        };
+      }, [open]);
+      return h('div', { className: 'dss-settings-wrap', ref: rootRef },
+        h('button', {
+          type: 'button',
+          className: 'dss-icon-btn',
+          'aria-label': t('settings.title'),
+          'aria-haspopup': 'dialog',
+          'aria-expanded': open,
+          onClick: () => setOpen((value) => !value),
+        }, h(IconGear, { size: 15 })),
+        open ? h(SettingsPanel, { t, useTheme }) : null);
+    }
+
+    function BundleSettings({ view, translate, t, useTheme }) {
+      const tr = typeof translate === 'function' ? translate : typeof t === 'function' ? t : (key) => key;
+      if (view === 'summary') return tr('settings.title');
+      return h('div', { className: 'dss-bundle-settings' },
+        h(SettingsPanel, { t: tr, useTheme, inline: true }));
     }
 
     function BalanceChip({ t, currency, rate }) {
@@ -2408,6 +2426,13 @@ window.__ModuleLoader__.load({
           locale: NS,
           inject: () => ({ openSession, localeService: ctx.locale }),
         }, SafePage));
+
+        ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
+          name: 'plugins.bundle.config',
+          key: '@bright9025/dsh-session-stats-viewer',
+          locale: NS,
+          inject: () => ({ translate: ctx.locale.bind(NS) }),
+        }, BundleSettings));
 
         ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
           name: 'conversation.composer.dock',
